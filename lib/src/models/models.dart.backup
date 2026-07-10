@@ -1,0 +1,320 @@
+// lib/src/models/models.dart
+// Complete model definitions for HomeQuest gameplay
+
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'models.freezed.dart';
+part 'models.g.dart';
+
+// ============================================================================
+// QUEST COMPLETION MODELS
+// ============================================================================
+
+enum CompletionStatus {
+  pending,
+  approved,
+  rejected;
+
+  bool get isPending => this == CompletionStatus.pending;
+  bool get isApproved => this == CompletionStatus.approved;
+  bool get isRejected => this == CompletionStatus.rejected;
+}
+
+@freezed
+class QuestCompletion with _$QuestCompletion {
+  const factory QuestCompletion({
+    required String id,
+    required String questId,
+    required String completedById,
+    required CompletionStatus status,
+    String? photoUrl,
+    String? note,
+    required DateTime completedAt,
+    String? approvedById,
+    DateTime? approvedAt,
+  }) = _QuestCompletion;
+
+  factory QuestCompletion.fromJson(Map<String, dynamic> json) =>
+      _$QuestCompletionFromJson(json);
+}
+
+@freezed
+class QuestCompletionRequest with _$QuestCompletionRequest {
+  const factory QuestCompletionRequest({
+    required String questId,
+    required String memberId,
+    String? note,
+    Uint8List? photoBytes,
+  }) = _QuestCompletionRequest;
+
+  factory QuestCompletionRequest.fromJson(Map<String, dynamic> json) =>
+      _$QuestCompletionRequestFromJson(json);
+}
+
+// ============================================================================
+// SKILL MODELS
+// ============================================================================
+
+@freezed
+class Skill with _$Skill {
+  const factory Skill({
+    required String id,
+    required String name,
+    required String icon,
+    String? description,
+  }) = _Skill;
+
+  factory Skill.fromJson(Map<String, dynamic> json) =>
+      _$SkillFromJson(json);
+}
+
+@freezed
+class MemberSkill with _$MemberSkill {
+  const factory MemberSkill({
+    required String memberId,
+    required String skillId,
+    required int xp,
+    required int level,
+    DateTime? updatedAt,
+  }) = _MemberSkill;
+
+  factory MemberSkill.fromJson(Map<String, dynamic> json) =>
+      _$MemberSkillFromJson(json);
+
+  // Computed properties
+  int get xpForNextLevel => (level + 1) * 100;
+  int get xpProgress => xp % xpForNextLevel;
+  double get progressPercent => xpProgress / xpForNextLevel;
+  bool get canLevelUp => xp >= xpForNextLevel;
+}
+
+// ============================================================================
+// BOSS MODELS
+// ============================================================================
+
+enum BossStatus {
+  active,
+  defeated,
+  expired;
+
+  bool get isActive => this == BossStatus.active;
+  bool get isDefeated => this == BossStatus.defeated;
+}
+
+@freezed
+class Boss with _$Boss {
+  const factory Boss({
+    required String id,
+    required String familyId,
+    required String name,
+    required int maxHp,
+    required int currentHp,
+    required BossStatus status,
+    required DateTime startsAt,
+    DateTime? endsAt,
+    required DateTime createdAt,
+  }) = _Boss;
+
+  factory Boss.fromJson(Map<String, dynamic> json) =>
+      _$BossFromJson(json);
+
+  // Computed properties
+  double get healthPercent => (currentHp / maxHp).clamp(0.0, 1.0);
+  int get damage => maxHp - currentHp;
+  bool get isDefeated => currentHp <= 0;
+  bool get isNearDeath => healthPercent < 0.2;
+}
+
+// ============================================================================
+// REWARD MODELS
+// ============================================================================
+
+@freezed
+class RewardResult with _$RewardResult {
+  const factory RewardResult({
+    required String completionId,
+    required int xpEarned,
+    required int goldEarned,
+    required int bossDamageDealt,
+    required Map<String, int> skillXpGained, // skill_id -> xp
+    required DateTime grantedAt,
+  }) = _RewardResult;
+
+  factory RewardResult.fromJson(Map<String, dynamic> json) =>
+      _$RewardResultFromJson(json);
+
+  // Computed properties
+  bool get wasSignificant => xpEarned > 20 || goldEarned > 10;
+  String get displayXp => '+$xpEarned ✨';
+  String get displayGold => '+$goldEarned 🪙';
+}
+
+// ============================================================================
+// MEMBER XP/PROGRESSION MODELS
+// ============================================================================
+
+@freezed
+class MemberProgression with _$MemberProgression {
+  const factory MemberProgression({
+    required String memberId,
+    required int totalXp,
+    required int totalGold,
+    required int level,
+    required DateTime lastUpdated,
+  }) = _MemberProgression;
+
+  factory MemberProgression.fromJson(Map<String, dynamic> json) =>
+      _$MemberProgressionFromJson(json);
+
+  // Computed properties
+  int get xpForCurrentLevel => level * 100;
+  int get xpForNextLevel => (level + 1) * 100;
+  int get xpThisLevel => totalXp - xpForCurrentLevel;
+  int get xpNeededForLevel => xpForNextLevel - xpForCurrentLevel;
+  double get levelProgress => xpThisLevel / xpNeededForLevel;
+  bool get canLevelUp => totalXp >= xpForNextLevel;
+}
+
+// ============================================================================
+// INVITATION MODELS
+// ============================================================================
+
+enum InvitationStatus {
+  pending,
+  accepted,
+  rejected,
+  expired;
+
+  bool get isPending => this == InvitationStatus.pending;
+  bool get isAccepted => this == InvitationStatus.accepted;
+}
+
+@freezed
+class FamilyInvitation with _$FamilyInvitation {
+  const factory FamilyInvitation({
+    required String id,
+    required String familyId,
+    required String invitedEmail,
+    required String role,
+    required InvitationStatus status,
+    required DateTime expiresAt,
+    String? acceptedById,
+    DateTime? acceptedAt,
+    required String createdById,
+    required DateTime createdAt,
+  }) = _FamilyInvitation;
+
+  factory FamilyInvitation.fromJson(Map<String, dynamic> json) =>
+      _$FamilyInvitationFromJson(json);
+
+  // Computed properties
+  bool get isExpired => DateTime.now().isAfter(expiresAt);
+  bool get isStillValid => isPending && !isExpired;
+  Duration get timeUntilExpiry => expiresAt.difference(DateTime.now());
+  String get daysUntilExpiry => timeUntilExpiry.inDays.toString();
+}
+
+// ============================================================================
+// QUEST WITH SKILLS ASSOCIATION
+// ============================================================================
+
+@freezed
+class QuestWithSkills with _$QuestWithSkills {
+  const factory QuestWithSkills({
+    required String id,
+    required String title,
+    required String realTask,
+    String? description,
+    required int xpReward,
+    required int goldReward,
+    required int bossDamage,
+    required Map<String, int> skillRewards, // skill_id -> xp
+  }) = _QuestWithSkills;
+
+  factory QuestWithSkills.fromJson(Map<String, dynamic> json) =>
+      _$QuestWithSkillsFromJson(json);
+}
+
+// ============================================================================
+// NOTIFICATION MODELS
+// ============================================================================
+
+@freezed
+class QuestApprovalNotification with _$QuestApprovalNotification {
+  const factory QuestApprovalNotification({
+    required String completionId,
+    required String questTitle,
+    required int xpEarned,
+    required int goldEarned,
+    required DateTime approvedAt,
+  }) = _QuestApprovalNotification;
+
+  factory QuestApprovalNotification.fromJson(Map<String, dynamic> json) =>
+      _$QuestApprovalNotificationFromJson(json);
+}
+
+// ============================================================================
+// FAMILY CHRONICLE
+// ============================================================================
+
+enum ChronicleType {
+  kingdomCreated,
+  domainCreated,
+  questCreated,
+  questCompleted,
+  questRejected,
+  bossDamaged,
+  bossDefeated,
+  levelUp,
+  mercenaryJoined;
+
+  String get displayName {
+    switch (this) {
+      case kingdomCreated:
+        return '👑 Royaume créé';
+      case domainCreated:
+        return '🏰 Domaine découvert';
+      case questCreated:
+        return '⚔️ Nouvelle quête';
+      case questCompleted:
+        return '✅ Quête complétée';
+      case questRejected:
+        return '❌ Quête rejetée';
+      case bossDamaged:
+        return '💥 Boss endommagé';
+      case bossDefeated:
+        return '🐉 Boss vaincu!';
+      case levelUp:
+        return '⭐ Nouveau niveau!';
+      case mercenaryJoined:
+        return '🤝 Nouveau membre';
+    }
+  }
+}
+
+@freezed
+class Chronicle with _$Chronicle {
+  const factory Chronicle({
+    required String id,
+    required String familyId,
+    required ChronicleType type,
+    required String title,
+    String? body,
+    required DateTime createdAt,
+  }) = _Chronicle;
+
+  factory Chronicle.fromJson(Map<String, dynamic> json) {
+    final json2 = json;
+    if (json2['type'] is String) {
+      json2['type'] = _chronicleTypeFromString(json2['type']);
+    }
+    return _$ChronicleFromJson(json2);
+  }
+}
+
+ChronicleType _chronicleTypeFromString(String value) {
+  return ChronicleType.values.firstWhere(
+    (e) => e.name == value,
+    orElse: () => ChronicleType.questCreated,
+  );
+}

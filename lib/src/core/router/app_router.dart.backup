@@ -1,0 +1,158 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/quests/screens/quest_approval_panel.dart';
+import '../../features/quests/screens/quest_completion_screen.dart';
+
+/// Provider for GoRouter instance
+final goRouterProvider = Provider<GoRouter>((ref) {
+  return GoRouter(
+    initialLocation: '/',
+    redirect: (context, state) {
+      // Add authentication redirect logic here
+      // return null to proceed with normal navigation
+      return null;
+    },
+    routes: [
+      // Home / Dashboard
+      GoRoute(
+        path: '/',
+        name: 'home',
+        builder: (context, state) {
+          return const Placeholder(); // Replace with DashboardScreen
+        },
+        routes: [
+          // Quest Routes
+          GoRoute(
+            path: 'quests/:questId/complete',
+            name: 'questComplete',
+            builder: (context, state) {
+              final questId = state.pathParameters['questId']!;
+              final memberId = state.queryParameters['memberId']!;
+              return QuestCompletionScreen(
+                questId: questId,
+                questTitle: state.queryParameters['title'] ?? 'Quest',
+                memberId: memberId,
+              );
+            },
+          ),
+          GoRoute(
+            path: 'quests/:questId/approve',
+            name: 'questApprove',
+            builder: (context, state) {
+              final questId = state.pathParameters['questId']!;
+              return QuestApprovalPanel(
+                questId: questId,
+                questTitle: state.queryParameters['title'] ?? 'Quest',
+              );
+            },
+          ),
+          // Profile Routes
+          GoRoute(
+            path: 'profile/:memberId',
+            name: 'profile',
+            builder: (context, state) {
+              final memberId = state.pathParameters['memberId']!;
+              return Placeholder(); // Replace with ProfileScreen
+            },
+          ),
+          // Skills Routes
+          GoRoute(
+            path: 'skills',
+            name: 'skills',
+            builder: (context, state) {
+              return Placeholder(); // Replace with SkillTreeScreen
+            },
+          ),
+          // Boss Routes
+          GoRoute(
+            path: 'boss',
+            name: 'boss',
+            builder: (context, state) {
+              return Placeholder(); // Replace with BossScreen
+            },
+          ),
+          // Family Routes
+          GoRoute(
+            path: 'family',
+            name: 'family',
+            builder: (context, state) {
+              return Placeholder(); // Replace with FamilyScreen
+            },
+          ),
+          GoRoute(
+            path: 'family/members',
+            name: 'familyMembers',
+            builder: (context, state) {
+              return Placeholder(); // Replace with FamilyMembersScreen
+            },
+          ),
+          // Settings Routes
+          GoRoute(
+            path: 'settings',
+            name: 'settings',
+            builder: (context, state) {
+              return Placeholder(); // Replace with SettingsScreen
+            },
+          ),
+        ],
+      ),
+      // Auth Routes
+      GoRoute(
+        path: '/login',
+        name: 'login',
+        builder: (context, state) {
+          return Placeholder(); // Replace with LoginScreen
+        },
+      ),
+      GoRoute(
+        path: '/signup',
+        name: 'signup',
+        builder: (context, state) {
+          return Placeholder(); // Replace with SignupScreen
+        },
+      ),
+      GoRoute(
+        path: '/forgot-password',
+        name: 'forgotPassword',
+        builder: (context, state) {
+          return Placeholder(); // Replace with ForgotPasswordScreen
+        },
+      ),
+      // Onboarding Routes
+      GoRoute(
+        path: '/onboarding',
+        name: 'onboarding',
+        builder: (context, state) {
+          return Placeholder(); // Replace with OnboardingScreen
+        },
+      ),
+      // Splash Screen
+      GoRoute(
+        path: '/splash',
+        name: 'splash',
+        builder: (context, state) {
+          return Placeholder(); // Replace with SplashScreen
+        },
+      ),
+    ],
+    // Error handler
+    errorBuilder: (context, state) {
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text('❌ Page not found'),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: () => context.go('/'),
+                child: const Text('Go Home'),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+});
