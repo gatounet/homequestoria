@@ -2,8 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/boss/screens/boss_screen.dart';
+import '../../features/dashboard/screens/dashboard_screen.dart';
+import '../../features/family/screens/family_screen.dart';
 import '../../features/quests/screens/quest_approval_panel.dart';
 import '../../features/quests/screens/quest_completion_screen.dart';
+import '../../features/settings/screens/settings_screen.dart';
+import '../../features/skills/screens/skills_screen.dart';
 
 /// Provider for GoRouter instance
 final goRouterProvider = Provider<GoRouter>((ref) {
@@ -11,7 +16,6 @@ final goRouterProvider = Provider<GoRouter>((ref) {
     initialLocation: '/',
     redirect: (context, state) {
       // Add authentication redirect logic here
-      // return null to proceed with normal navigation
       return null;
     },
     routes: [
@@ -19,11 +23,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/',
         name: 'home',
-        builder: (context, state) => const Scaffold(
-          body: Center(
-            child: Text('Dashboard Screen - To be implemented'),
-          ),
-        ),
+        builder: (context, state) => const DashboardScreen(),
         routes: [
           // Quest Routes
           GoRoute(
@@ -56,7 +56,36 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               );
             },
           ),
-          // Profile Routes
+
+          // Skills Routes
+          GoRoute(
+            path: 'skills',
+            name: 'skills',
+            builder: (context, state) => const SkillsScreen(),
+          ),
+
+          // Boss Routes
+          GoRoute(
+            path: 'boss',
+            name: 'boss',
+            builder: (context, state) => const BossScreen(),
+          ),
+
+          // Family Routes
+          GoRoute(
+            path: 'family',
+            name: 'family',
+            builder: (context, state) => const FamilyScreen(),
+          ),
+
+          // Settings Routes
+          GoRoute(
+            path: 'settings',
+            name: 'settings',
+            builder: (context, state) => const SettingsScreen(),
+          ),
+
+          // Profile Route
           GoRoute(
             path: 'profile/:memberId',
             name: 'profile',
@@ -70,49 +99,9 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               );
             },
           ),
-          // Skills Routes
-          GoRoute(
-            path: 'skills',
-            name: 'skills',
-            builder: (context, state) => const Scaffold(
-              body: Center(child: Text('Skills Screen - To be implemented')),
-            ),
-          ),
-          // Boss Routes
-          GoRoute(
-            path: 'boss',
-            name: 'boss',
-            builder: (context, state) => const Scaffold(
-              body: Center(child: Text('Boss Screen - To be implemented')),
-            ),
-          ),
-          // Family Routes
-          GoRoute(
-            path: 'family',
-            name: 'family',
-            builder: (context, state) => const Scaffold(
-              body: Center(child: Text('Family Screen - To be implemented')),
-            ),
-          ),
-          GoRoute(
-            path: 'family/members',
-            name: 'familyMembers',
-            builder: (context, state) => const Scaffold(
-              body: Center(
-                child: Text('Family Members Screen - To be implemented'),
-              ),
-            ),
-          ),
-          // Settings Routes
-          GoRoute(
-            path: 'settings',
-            name: 'settings',
-            builder: (context, state) => const Scaffold(
-              body: Center(child: Text('Settings Screen - To be implemented')),
-            ),
-          ),
         ],
       ),
+
       // Auth Routes
       GoRoute(
         path: '/login',
@@ -128,47 +117,25 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           body: Center(child: Text('Signup Screen - To be implemented')),
         ),
       ),
-      GoRoute(
-        path: '/forgot-password',
-        name: 'forgotPassword',
-        builder: (context, state) => const Scaffold(
-          body: Center(
-            child: Text('Forgot Password Screen - To be implemented'),
+    ],
+
+    // Error handler
+    errorBuilder: (context, state) {
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text('❌ Page not found'),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: () => context.go('/'),
+                child: const Text('Go Home'),
+              ),
+            ],
           ),
         ),
-      ),
-      // Onboarding Routes
-      GoRoute(
-        path: '/onboarding',
-        name: 'onboarding',
-        builder: (context, state) => const Scaffold(
-          body: Center(child: Text('Onboarding Screen - To be implemented')),
-        ),
-      ),
-      // Splash Screen
-      GoRoute(
-        path: '/splash',
-        name: 'splash',
-        builder: (context, state) => const Scaffold(
-          body: Center(child: Text('Splash Screen - To be implemented')),
-        ),
-      ),
-    ],
-    // Error handler
-    errorBuilder: (context, state) => Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text('❌ Page not found'),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: () => context.go('/'),
-              child: const Text('Go Home'),
-            ),
-          ],
-        ),
-      ),
-    ),
+      );
+    },
   );
 });
