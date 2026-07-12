@@ -1,124 +1,343 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../core/theme/animation_utils.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Homequestoria'),
-        centerTitle: true,
-        elevation: 0,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Welcome Section
-            _buildWelcomeCard(context),
-            const SizedBox(height: 24),
+    // ✅ Listen to auth state changes directly
+    return StreamBuilder<AuthState>(
+      stream: Supabase.instance.client.auth.onAuthStateChange,
+      builder: (context, snapshot) {
+        // Debug logs
+        if (snapshot.hasData) {
+          debugPrint('🔄 Auth event: ${snapshot.data?.event}');
+          debugPrint('👤 User: ${snapshot.data?.session?.user?.email}');
+        }
 
-            // Player Stats
-            _buildPlayerStatsCard(),
-            const SizedBox(height: 24),
+        // Loading state
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CircularProgressIndicator(),
+                  SizedBox(height: 16),
+                  Text('Authenticating...'),
+                ],
+              ),
+            ),
+          );
+        }
 
-            // Active Quests
-            _buildActiveQuestsSection(context),
-            const SizedBox(height: 24),
+        // Error state
+        if (snapshot.hasError) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Error')),
+            body: Center(
+              child: Text('Error: ${snapshot.error}'),
+            ),
+          );
+        }
 
-            // Boss Status
-            _buildBossStatusCard(),
-            const SizedBox(height: 24),
+        // Get user from session
+        final user = snapshot.data?.session?.user;
 
-            // Quick Actions
-            _buildQuickActionsSection(context),
-          ],
-        ),
-      ),
-    );
-  }
+        // Not logged in
+        if (user == null) {
+          return Scaffold(
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.login, size: 64, color: Colors.grey),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Please log in',
+                    style: TextStyle(fontSize: 18),
+                  ),
+                  const SizedBox(height: 24),
+                  ElevatedButton(
+                    onPressed: () {
+                      // You can add navigation to login here if needed
+                      debugPrint('User should log in');
+                    },
+                    child: const Text('Go to Login'),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
 
-  Widget _buildWelcomeCard(BuildContext context) {
-    return Card(
-      elevation: 2,
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Colors.blue.shade400, Colors.purple.shade400],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+        // ✅ Logged in - show dashboard
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Homequestoria'),
+            centerTitle: true,
+            elevation: 0,
+            actions: [
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Center(
+                  child: Text(
+                    user.email ?? 'User',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+              ),
+            ],
           ),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Welcome, Adventurer! 🏰',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
+          body: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  // ========================================================================
+                  // WELCOME SECTION
+                  // ========================================================================
+
+                  ScalePulseAnimation(
+                    duration: const Duration(seconds: 2),
+                    minScale: 0.98,
+                    maxScale: 1.02,
+                    child: Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          children: [
+                            Container(
+                              width: 100,
+                              height: 100,
+                              decoration: BoxDecoration(
+                                color: Colors.green.shade100,
+                                borderRadius: BorderRadius.circular(50),
+                              ),
+                              child: const Center(
+                                child: Text('✅',
+                                    style: TextStyle(fontSize: 60)),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            const Text(
+                              'Welcome back, Adventurer!',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              user.email ?? 'User',
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              'Level 12 • 5,420 XP',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // ========================================================================
+                  // STATS SECTION
+                  // ========================================================================
+
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildStatCard(
+                          icon: '⭐',
+                          label: 'Quests Done',
+                          value: '42',
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _buildStatCard(
+                          icon: '💰',
+                          label: 'Gold',
+                          value: '1,250',
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildStatCard(
+                          icon: '🎯',
+                          label: 'Skills',
+                          value: '8',
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _buildStatCard(
+                          icon: '👹',
+                          label: 'Boss HP',
+                          value: '42%',
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+
+                  // ========================================================================
+                  // ACTIVE QUESTS
+                  // ========================================================================
+
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Active Quests',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  _buildQuestCard(
+                    icon: '🧹',
+                    title: 'Clean the Living Room',
+                    xpReward: 100,
+                    difficulty: 2,
+                  ),
+                  const SizedBox(height: 12),
+                  _buildQuestCard(
+                    icon: '🍳',
+                    title: 'Cook Dinner',
+                    xpReward: 150,
+                    difficulty: 3,
+                  ),
+                  const SizedBox(height: 12),
+                  _buildQuestCard(
+                    icon: '🧺',
+                    title: 'Do the Laundry',
+                    xpReward: 80,
+                    difficulty: 1,
+                  ),
+                  const SizedBox(height: 24),
+
+                  // ========================================================================
+                  // ACTION BUTTONS
+                  // ========================================================================
+
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildActionButton(
+                          icon: '⚔️',
+                          label: 'Boss',
+                          onTap: () {},
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _buildActionButton(
+                          icon: '🎯',
+                          label: 'Skills',
+                          onTap: () {},
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _buildActionButton(
+                          icon: '👨‍👩‍👧‍👦',
+                          label: 'Family',
+                          onTap: () {},
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+
+                  // ========================================================================
+                  // SUCCESS MESSAGE
+                  // ========================================================================
+
+                  Card(
+                    color: Colors.green.shade50,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        children: [
+                          const Text(
+                            '✅ Successfully Authenticated!',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              color: Colors.green,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'User: ${user.email}',
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'ID: ${user.id}',
+                            style: const TextStyle(fontSize: 10),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+                ],
               ),
             ),
-            const SizedBox(height: 8),
-            const Text(
-              'Transform chores into epic quests',
-              style: TextStyle(
-                color: Colors.white70,
-                fontSize: 14,
-              ),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
-  Widget _buildPlayerStatsCard() {
+  Widget _buildStatCard({
+    required String icon,
+    required String label,
+    required String value,
+  }) {
     return Card(
-      elevation: 2,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Your Progress',
-              style: TextStyle(
-                fontSize: 18,
+            Text(
+              icon,
+              style: const TextStyle(fontSize: 36),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              value,
+              style: const TextStyle(
+                fontSize: 20,
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _buildStatItem('Level', '5', Colors.blue),
-                _buildStatItem('XP', '500', Colors.green),
-                _buildStatItem('Gold', '250', Colors.amber),
-              ],
-            ),
-            const SizedBox(height: 16),
-            // XP Progress Bar
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: LinearProgressIndicator(
-                value: 0.5,
-                minHeight: 8,
-                backgroundColor: Colors.grey[300],
-                valueColor: AlwaysStoppedAnimation(Colors.blue.shade400),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 12,
+                color: Colors.grey,
               ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              '500 / 1000 XP to next level',
-              style: TextStyle(fontSize: 12, color: Colors.grey),
             ),
           ],
         ),
@@ -126,221 +345,89 @@ class DashboardScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildStatItem(String label, String value, Color color) {
-    return Column(
-      children: [
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-            color: color,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 12, color: Colors.grey),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildActiveQuestsSection(BuildContext context) {
-    final quests = [
-      {
-        'title': 'Clean the house',
-        'xp': 100,
-        'gold': 50,
-        'icon': '🧹',
-        'id': '1'
-      },
-      {
-        'title': 'Do homework',
-        'xp': 150,
-        'gold': 75,
-        'icon': '📚',
-        'id': '2'
-      },
-      {
-        'title': 'Walk the dog',
-        'xp': 80,
-        'gold': 40,
-        'icon': '🐕',
-        'id': '3'
-      },
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Active Quests',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Column(
-          children: quests
-              .map((quest) => _buildQuestCard(context, quest))
-              .toList(),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildQuestCard(BuildContext context, Map<String, dynamic> quest) {
+  Widget _buildQuestCard({
+    required String icon,
+    required String title,
+    required int xpReward,
+    required int difficulty,
+  }) {
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
-        leading: Text(quest['icon'] as String, style: const TextStyle(fontSize: 24)),
-        title: Text(quest['title'] as String),
-        subtitle: Text('${quest['xp']} XP • ${quest['gold']} Gold'),
+        leading: Container(
+          width: 50,
+          decoration: BoxDecoration(
+            color: Colors.blue.shade100,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Center(
+            child: Text(icon, style: const TextStyle(fontSize: 28)),
+          ),
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        subtitle: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: Colors.yellow.shade100,
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Text(
+                '$xpReward XP',
+                style: const TextStyle(fontSize: 12),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Row(
+              children: List.generate(
+                difficulty,
+                (index) => const Padding(
+                  padding: EdgeInsets.only(right: 2),
+                  child: Text('⭐', style: TextStyle(fontSize: 12)),
+                ),
+              ),
+            ),
+          ],
+        ),
         trailing: ElevatedButton(
-          onPressed: () {
-            context.push(
-              '/quests/${quest['id']}/complete?title=${quest['title']}&memberId=demo-user',
-            );
-          },
+          onPressed: () {},
           child: const Text('Complete'),
         ),
       ),
     );
   }
 
-  Widget _buildBossStatusCard() {
-    return Card(
-      elevation: 2,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  Widget _buildActionButton({
+    required String icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return BounceAnimation(
+      duration: const Duration(milliseconds: 800),
+      displacement: 5,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Column(
               children: [
-                const Text(
-                  'Boss: The Chaos Goblin ⚔️',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                Chip(
-                  label: const Text('Active'),
-                  backgroundColor: Colors.green.shade100,
-                  labelStyle: TextStyle(color: Colors.green.shade700),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            // HP Bar
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('Health'),
-                    Text('750 / 1000 HP', style: TextStyle(color: Colors.red.shade600)),
-                  ],
-                ),
+                Text(icon, style: const TextStyle(fontSize: 36)),
                 const SizedBox(height: 8),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: LinearProgressIndicator(
-                    value: 0.75,
-                    minHeight: 12,
-                    backgroundColor: Colors.grey[300],
-                    valueColor: AlwaysStoppedAnimation(Colors.red.shade400),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
                   ),
                 ),
               ],
             ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildQuickActionsSection(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Quick Actions',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
           ),
         ),
-        const SizedBox(height: 12),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          children: [
-            _buildActionButton(
-              context,
-              'Skills',
-              '🎯',
-              () => context.push('/skills'),
-            ),
-            _buildActionButton(
-              context,
-              'Boss Battle',
-              '⚔️',
-              () => context.push('/boss'),
-            ),
-            _buildActionButton(
-              context,
-              'Family',
-              '👨‍👩‍👧‍👦',
-              () => context.push('/family'),
-            ),
-            _buildActionButton(
-              context,
-              'Settings',
-              '⚙️',
-              () => context.push('/settings'),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildActionButton(
-    BuildContext context,
-    String label,
-    String icon,
-    VoidCallback onPressed,
-  ) {
-    return ElevatedButton(
-      onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        backgroundColor: Colors.blue.shade50,
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(icon, style: const TextStyle(fontSize: 32)),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            style: TextStyle(
-              color: Colors.blue.shade700,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -2,12 +2,12 @@
 class Env {
   /// Supabase URL
   static const String supabaseUrl =
-      String.fromEnvironment('SUPABASE_URL', defaultValue: 'https://your-project.supabase.co');
+      String.fromEnvironment('SUPABASE_URL', defaultValue: 'https://pzqtmnhrqhboxsbipdps.supabase.co');
 
   /// Supabase Anonymous Key
   static const String supabaseAnonKey = String.fromEnvironment(
     'SUPABASE_ANON_KEY',
-    defaultValue: 'your-anon-key',
+    defaultValue: 'sb_publishable_esYks16vp0G014Rm0n9WSQ_s5jBSXo0',
   );
 
   /// Firebase Project ID

@@ -23,7 +23,7 @@ dependencies:
   json_annotation: ^4.8.1
 
   # Supabase Backend
-  supabase_flutter: ^2.6.0
+  supabase_flutter: ^2.16.0
 
   # Firebase
   firebase_core: ^2.24.0

@@ -21,7 +21,7 @@ Future<void> main() async {
   }
 
   try {
-    // Initialize Supabase
+    // Initialize Supabase (without redirect for older versions)
     await Supabase.initialize(
       url: Env.supabaseUrl,
       anonKey: Env.supabaseAnonKey,

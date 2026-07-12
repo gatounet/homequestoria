@@ -1,224 +1,549 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-/// Application theme configuration
 class AppTheme {
-  // Colors
-  static const Color primaryColor = Color(0xFF6366F1); // Indigo
-  static const Color secondaryColor = Color(0xFF10B981); // Emerald
-  static const Color tertiaryColor = Color(0xFFF59E0B); // Amber
-  static const Color errorColor = Color(0xFFEF4444); // Red
-  static const Color warningColor = Color(0xFFF59E0B); // Amber
-  static const Color successColor = Color(0xFF10B981); // Emerald
+  // ============================================================================
+  // COLORS - LIGHT THEME
+  // ============================================================================
 
-  // Grays
-  static const Color black = Color(0xFF000000);
-  static const Color gray900 = Color(0xFF111827);
-  static const Color gray800 = Color(0xFF1F2937);
-  static const Color gray700 = Color(0xFF374151);
-  static const Color gray600 = Color(0xFF4B5563);
-  static const Color gray500 = Color(0xFF6B7280);
-  static const Color gray400 = Color(0xFF9CA3AF);
-  static const Color gray300 = Color(0xFFD1D5DB);
-  static const Color gray200 = Color(0xFFE5E7EB);
-  static const Color gray100 = Color(0xFFF3F4F6);
-  static const Color gray50 = Color(0xFFFAFAFA);
-  static const Color white = Color(0xFFFFFFFF);
+  static const Color primaryLight = Color(0xFF6366F1);
+  static const Color secondaryLight = Color(0xFF3B82F6);
+  static const Color accentLight = Color(0xFF10B981);
+  static const Color successLight = Color(0xFF10B981);
+  static const Color warningLight = Color(0xFFF59E0B);
+  static const Color dangerLight = Color(0xFFEF4444);
+  static const Color infoLight = Color(0xFF0EA5E9);
 
-  // Spacings
-  static const double spacingXs = 4;
-  static const double spacingSm = 8;
-  static const double spacingMd = 16;
-  static const double spacingLg = 24;
-  static const double spacingXl = 32;
-  static const double spacing2xl = 48;
+  static const Color bgLight = Color(0xFFFAFAFA);
+  static const Color surfaceLight = Color(0xFFFFFFFF);
+  static const Color onSurfaceLight = Color(0xFF1F2937);
 
-  // Border radius
-  static const double radiusSm = 4;
-  static const double radiusMd = 8;
-  static const double radiusLg = 12;
-  static const double radiusXl = 16;
-  static const double radius2xl = 24;
+  // ============================================================================
+  // COLORS - DARK THEME
+  // ============================================================================
 
-  /// Light theme
+  static const Color primaryDark = Color(0xFF818CF8);
+  static const Color secondaryDark = Color(0xFF60A5FA);
+  static const Color accentDark = Color(0xFF34D399);
+  static const Color successDark = Color(0xFF34D399);
+  static const Color warningDark = Color(0xFFFCD34D);
+  static const Color dangerDark = Color(0xFFF87171);
+  static const Color infoDark = Color(0xFF22D3EE);
+
+  static const Color bgDark = Color(0xFF0F172A);
+  static const Color surfaceDark = Color(0xFF1E293B);
+  static const Color onSurfaceDark = Color(0xFFF1F5F9);
+
+  // ============================================================================
+  // LIGHT THEME
+  // ============================================================================
+
   static ThemeData get lightTheme {
     return ThemeData(
-      useMaterial3: true,
       brightness: Brightness.light,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: primaryColor,
-        brightness: Brightness.light,
+      useMaterial3: true,
+      scaffoldBackgroundColor: bgLight,
+      primaryColor: primaryLight,
+
+      // ========================================================================
+      // APP BAR THEME
+      // ========================================================================
+
+      appBarTheme: AppBarTheme(
+        backgroundColor: surfaceLight,
+        foregroundColor: onSurfaceLight,
+        elevation: 1,
+        centerTitle: true,
+        titleTextStyle: const TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.bold,
+          color: onSurfaceLight,
+        ),
       ),
-      // Typography
-      textTheme: GoogleFonts.poppinsTextTheme(
-        ThemeData.light().textTheme,
-      ).copyWith(
-        displayLarge: GoogleFonts.poppins(
+
+      // ========================================================================
+      // TEXT THEMES
+      // ========================================================================
+
+      textTheme: const TextTheme(
+        displayLarge: TextStyle(
           fontSize: 32,
           fontWeight: FontWeight.bold,
-          color: gray900,
+          color: onSurfaceLight,
         ),
-        displayMedium: GoogleFonts.poppins(
+        displayMedium: TextStyle(
           fontSize: 28,
           fontWeight: FontWeight.bold,
-          color: gray900,
+          color: onSurfaceLight,
         ),
-        displaySmall: GoogleFonts.poppins(
+        displaySmall: TextStyle(
           fontSize: 24,
           fontWeight: FontWeight.bold,
-          color: gray900,
+          color: onSurfaceLight,
         ),
-        headlineLarge: GoogleFonts.poppins(
+        headlineMedium: TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.bold,
-          color: gray900,
+          color: onSurfaceLight,
         ),
-        headlineMedium: GoogleFonts.poppins(
+        headlineSmall: TextStyle(
           fontSize: 18,
           fontWeight: FontWeight.w600,
-          color: gray900,
+          color: onSurfaceLight,
         ),
-        headlineSmall: GoogleFonts.poppins(
+        titleLarge: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w600,
-          color: gray900,
+          color: onSurfaceLight,
         ),
-        titleLarge: GoogleFonts.poppins(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-          color: gray900,
-        ),
-        titleMedium: GoogleFonts.poppins(
+        titleMedium: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w600,
-          color: gray900,
+          color: onSurfaceLight,
         ),
-        titleSmall: GoogleFonts.poppins(
+        titleSmall: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          color: gray900,
+          color: onSurfaceLight,
         ),
-        bodyLarge: GoogleFonts.poppins(
+        bodyLarge: TextStyle(
           fontSize: 16,
-          fontWeight: FontWeight.normal,
-          color: gray700,
+          color: onSurfaceLight,
         ),
-        bodyMedium: GoogleFonts.poppins(
+        bodyMedium: TextStyle(
           fontSize: 14,
-          fontWeight: FontWeight.normal,
-          color: gray700,
+          color: onSurfaceLight,
         ),
-        bodySmall: GoogleFonts.poppins(
+        bodySmall: TextStyle(
           fontSize: 12,
-          fontWeight: FontWeight.normal,
-          color: gray600,
+          color: Colors.grey,
+        ),
+        labelLarge: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: onSurfaceLight,
         ),
       ),
-      // Button styles
+
+      // ========================================================================
+      // COLOR SCHEME
+      // ========================================================================
+
+      colorScheme: ColorScheme.light(
+        primary: primaryLight,
+        secondary: secondaryLight,
+        tertiary: accentLight,
+        surface: surfaceLight,
+        onSurface: onSurfaceLight,
+        error: dangerLight,
+        brightness: Brightness.light,
+      ),
+
+      // ========================================================================
+      // BUTTON THEMES
+      // ========================================================================
+
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: primaryColor,
-          foregroundColor: white,
-          padding: const EdgeInsets.symmetric(
-            horizontal: spacingLg,
-            vertical: spacingMd,
-          ),
+          backgroundColor: primaryLight,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(radiusLg),
+            borderRadius: BorderRadius.circular(8),
           ),
-          elevation: 4,
+          elevation: 2,
         ),
       ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: primaryColor,
-          side: const BorderSide(color: primaryColor),
-          padding: const EdgeInsets.symmetric(
-            horizontal: spacingLg,
-            vertical: spacingMd,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(radiusLg),
-          ),
-        ),
-      ),
+
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: primaryColor,
-          padding: const EdgeInsets.symmetric(
-            horizontal: spacingMd,
-            vertical: spacingSm,
+          foregroundColor: primaryLight,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
           ),
         ),
       ),
-      // Card style
-      cardTheme: CardThemeData(
-        color: white,
-        elevation: 2,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(radiusLg),
+
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: primaryLight,
+          side: const BorderSide(color: primaryLight),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
         ),
       ),
-      // Input decoration
+
+      // ========================================================================
+      // INPUT DECORATION
+      // ========================================================================
+
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: gray50,
+        fillColor: Colors.grey.shade100,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radiusMd),
-          borderSide: const BorderSide(color: gray300),
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radiusMd),
-          borderSide: const BorderSide(color: gray300),
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radiusMd),
-          borderSide: const BorderSide(color: primaryColor, width: 2),
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: primaryLight, width: 2),
         ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: spacingMd,
-          vertical: spacingMd,
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: dangerLight),
+        ),
+        labelStyle: const TextStyle(color: Colors.grey),
+        hintStyle: TextStyle(color: Colors.grey.shade400),
+        prefixIconColor: Colors.grey.shade600,
+        suffixIconColor: Colors.grey.shade600,
+      ),
+
+      // ========================================================================
+      // CARD THEME - FIXED (CardThemeData instead of CardTheme)
+      // ========================================================================
+
+      cardTheme: CardThemeData(
+        color: surfaceLight,
+        elevation: 2,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
         ),
       ),
-      // App bar
-      appBarTheme: AppBarTheme(
-        backgroundColor: white,
-        foregroundColor: gray900,
-        elevation: 0,
-        centerTitle: true,
-        titleTextStyle: GoogleFonts.poppins(
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-          color: gray900,
+
+      // ========================================================================
+      // CHIP THEME
+      // ========================================================================
+
+      chipTheme: ChipThemeData(
+        backgroundColor: Colors.grey.shade200,
+        selectedColor: primaryLight,
+        labelStyle: const TextStyle(color: onSurfaceLight),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
         ),
       ),
-      // Scaffold
-      scaffoldBackgroundColor: gray50,
+
+      // ========================================================================
+      // DIALOG THEME - FIXED (DialogThemeData instead of DialogTheme)
+      // ========================================================================
+
+      dialogTheme: DialogThemeData(
+        backgroundColor: surfaceLight,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        elevation: 4,
+      ),
+
+      // ========================================================================
+      // BOTTOMSHEET THEME
+      // ========================================================================
+
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: surfaceLight,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(20),
+          ),
+        ),
+      ),
+
+      // ========================================================================
+      // FLOATING ACTION BUTTON
+      // ========================================================================
+
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: primaryLight,
+        foregroundColor: Colors.white,
+        elevation: 4,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+
+      // ========================================================================
+      // NAVIGATION
+      // ========================================================================
+
+      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+        backgroundColor: surfaceLight,
+        selectedItemColor: primaryLight,
+        unselectedItemColor: Colors.grey,
+        elevation: 8,
+      ),
+
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: surfaceLight,
+        indicatorColor: primaryLight.withOpacity(0.1),
+        labelTextStyle: MaterialStateProperty.all(
+          const TextStyle(fontSize: 12),
+        ),
+      ),
     );
   }
 
-  /// Dark theme
+  // ============================================================================
+  // DARK THEME
+  // ============================================================================
+
   static ThemeData get darkTheme {
     return ThemeData(
-      useMaterial3: true,
       brightness: Brightness.dark,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: primaryColor,
-        brightness: Brightness.dark,
-      ),
-      textTheme: GoogleFonts.poppinsTextTheme(
-        ThemeData.dark().textTheme,
-      ),
-      scaffoldBackgroundColor: gray900,
+      useMaterial3: true,
+      scaffoldBackgroundColor: bgDark,
+      primaryColor: primaryDark,
+
+      // ========================================================================
+      // APP BAR THEME
+      // ========================================================================
+
       appBarTheme: AppBarTheme(
-        backgroundColor: gray800,
-        foregroundColor: white,
-        elevation: 0,
+        backgroundColor: surfaceDark,
+        foregroundColor: onSurfaceDark,
+        elevation: 1,
         centerTitle: true,
-        titleTextStyle: GoogleFonts.poppins(
+        titleTextStyle: const TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.bold,
+          color: onSurfaceDark,
+        ),
+      ),
+
+      // ========================================================================
+      // TEXT THEMES
+      // ========================================================================
+
+      textTheme: const TextTheme(
+        displayLarge: TextStyle(
+          fontSize: 32,
+          fontWeight: FontWeight.bold,
+          color: onSurfaceDark,
+        ),
+        displayMedium: TextStyle(
+          fontSize: 28,
+          fontWeight: FontWeight.bold,
+          color: onSurfaceDark,
+        ),
+        displaySmall: TextStyle(
+          fontSize: 24,
+          fontWeight: FontWeight.bold,
+          color: onSurfaceDark,
+        ),
+        headlineMedium: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
+          color: onSurfaceDark,
+        ),
+        headlineSmall: TextStyle(
           fontSize: 18,
           fontWeight: FontWeight.w600,
-          color: white,
+          color: onSurfaceDark,
+        ),
+        titleLarge: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: onSurfaceDark,
+        ),
+        titleMedium: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: onSurfaceDark,
+        ),
+        titleSmall: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: onSurfaceDark,
+        ),
+        bodyLarge: TextStyle(
+          fontSize: 16,
+          color: onSurfaceDark,
+        ),
+        bodyMedium: TextStyle(
+          fontSize: 14,
+          color: onSurfaceDark,
+        ),
+        bodySmall: TextStyle(
+          fontSize: 12,
+          color: Colors.grey,
+        ),
+        labelLarge: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: onSurfaceDark,
+        ),
+      ),
+
+      // ========================================================================
+      // COLOR SCHEME
+      // ========================================================================
+
+      colorScheme: ColorScheme.dark(
+        primary: primaryDark,
+        secondary: secondaryDark,
+        tertiary: accentDark,
+        surface: surfaceDark,
+        onSurface: onSurfaceDark,
+        error: dangerDark,
+        brightness: Brightness.dark,
+      ),
+
+      // ========================================================================
+      // BUTTON THEMES
+      // ========================================================================
+
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: primaryDark,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+          elevation: 2,
+        ),
+      ),
+
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: primaryDark,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+      ),
+
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: primaryDark,
+          side: const BorderSide(color: primaryDark),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+      ),
+
+      // ========================================================================
+      // INPUT DECORATION
+      // ========================================================================
+
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: Colors.grey.shade900,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: primaryDark, width: 2),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: dangerDark),
+        ),
+        labelStyle: const TextStyle(color: Colors.grey),
+        hintStyle: TextStyle(color: Colors.grey.shade600),
+        prefixIconColor: Colors.grey.shade400,
+        suffixIconColor: Colors.grey.shade400,
+      ),
+
+      // ========================================================================
+      // CARD THEME - FIXED (CardThemeData instead of CardTheme)
+      // ========================================================================
+
+      cardTheme: CardThemeData(
+        color: surfaceDark,
+        elevation: 2,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+
+      // ========================================================================
+      // CHIP THEME
+      // ========================================================================
+
+      chipTheme: ChipThemeData(
+        backgroundColor: Colors.grey.shade800,
+        selectedColor: primaryDark,
+        labelStyle: const TextStyle(color: onSurfaceDark),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+      ),
+
+      // ========================================================================
+      // DIALOG THEME - FIXED (DialogThemeData instead of DialogTheme)
+      // ========================================================================
+
+      dialogTheme: DialogThemeData(
+        backgroundColor: surfaceDark,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        elevation: 4,
+      ),
+
+      // ========================================================================
+      // BOTTOMSHEET THEME
+      // ========================================================================
+
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: surfaceDark,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(20),
+          ),
+        ),
+      ),
+
+      // ========================================================================
+      // FLOATING ACTION BUTTON
+      // ========================================================================
+
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: primaryDark,
+        foregroundColor: Colors.white,
+        elevation: 4,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+
+      // ========================================================================
+      // NAVIGATION
+      // ========================================================================
+
+      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+        backgroundColor: surfaceDark,
+        selectedItemColor: primaryDark,
+        unselectedItemColor: Colors.grey,
+        elevation: 8,
+      ),
+
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: surfaceDark,
+        indicatorColor: primaryDark.withOpacity(0.2),
+        labelTextStyle: MaterialStateProperty.all(
+          const TextStyle(fontSize: 12),
         ),
       ),
     );

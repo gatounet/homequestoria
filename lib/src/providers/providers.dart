@@ -1,183 +1,162 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:homequestoria/src/models/models.dart';
+import 'services/audio_service.dart';
 
 // ============================================================================
-// SIMPLE UI STATE PROVIDERS
+// AUDIO PROVIDERS
 // ============================================================================
 
-/// Loading state
-final loadingProvider = StateProvider<bool>((ref) => false);
+final audioServiceProvider = Provider<AudioService>((ref) {
+  return AudioService();
+});
 
-/// Error message
-final errorMessageProvider = StateProvider<String?>((ref) => null);
+// ============================================================================
+// THEME PROVIDERS
+// ============================================================================
 
-/// Selected quest ID
-final selectedQuestProvider = StateProvider<String?>((ref) => null);
+final themeModeProvider = StateProvider<ThemeMode>((ref) {
+  return ThemeMode.system;
+});
 
-/// Show reward animation
+/// Toggle between light and dark theme
+final toggleThemeProvider = FutureProvider<void>((ref) async {
+  final currentMode = ref.watch(themeModeProvider);
+  
+  ref.read(themeModeProvider.notifier).state = 
+    currentMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
+});
+
+// ============================================================================
+// ANIMATION PROVIDERS
+// ============================================================================
+
 final showRewardAnimationProvider = StateProvider<bool>((ref) => false);
 
-/// Last reward result
-final lastRewardProvider = StateProvider<RewardResult?>((ref) => null);
+final rewardDataProvider = StateProvider<Map<String, dynamic>?>((ref) => null);
+
+/// Show reward animation
+final showRewardProvider = FutureProvider.family<void, Map<String, dynamic>>(
+  (ref, rewardData) async {
+    ref.read(rewardDataProvider.notifier).state = rewardData;
+    ref.read(showRewardAnimationProvider.notifier).state = true;
+    
+    // Auto hide after 2 seconds
+    await Future.delayed(const Duration(seconds: 2));
+    ref.read(showRewardAnimationProvider.notifier).state = false;
+  },
+);
 
 // ============================================================================
-// DUMMY DATA PROVIDERS (for demo mode)
+// AUDIO CONTROL PROVIDERS
 // ============================================================================
 
-/// Dummy quests
-final questsProvider = FutureProvider<List<dynamic>>((ref) async {
-  // TODO: Replace with actual Supabase call
-  return [
-    {'id': '1', 'title': 'Clean the house', 'xp': 100, 'gold': 50},
-    {'id': '2', 'title': 'Do homework', 'xp': 150, 'gold': 75},
-    {'id': '3', 'title': 'Walk the dog', 'xp': 80, 'gold': 40},
-  ];
+final soundEnabledProvider = StateProvider<bool>((ref) => true);
+final musicEnabledProvider = StateProvider<bool>((ref) => true);
+final soundVolumeProvider = StateProvider<double>((ref) => 0.7);
+final musicVolumeProvider = StateProvider<double>((ref) => 0.5);
+
+/// Toggle sound
+final toggleSoundProvider = FutureProvider<void>((ref) async {
+  ref.read(soundEnabledProvider.notifier).state = 
+    !ref.read(soundEnabledProvider);
 });
 
-/// Dummy skills
-final skillsProvider = FutureProvider<List<Skill>>((ref) async {
-  // TODO: Replace with actual Supabase call
-  return [
-    Skill(
-      id: '1',
-      name: 'Cooking',
-      description: 'Improve cooking skills',
-      icon: '🍳',
-      maxLevel: 10,
-    ),
-    Skill(
-      id: '2',
-      name: 'Cleaning',
-      description: 'Improve cleaning skills',
-      icon: '🧹',
-      maxLevel: 10,
-    ),
-    Skill(
-      id: '3',
-      name: 'Gardening',
-      description: 'Improve gardening skills',
-      icon: '🌱',
-      maxLevel: 10,
-    ),
-  ];
+/// Toggle music
+final toggleMusicProvider = FutureProvider<void>((ref) async {
+  ref.read(musicEnabledProvider.notifier).state = 
+    !ref.read(musicEnabledProvider);
+  
+  // Stop music if disabled
+  if (!ref.read(musicEnabledProvider)) {
+    final audioService = ref.read(audioServiceProvider);
+    await audioService.stopMusic();
+  }
 });
 
-/// Dummy member progression
-final memberProgressionProvider = StateProvider<MemberProgression?>((ref) {
-  return MemberProgression(
-    memberId: 'demo-user-1',
-    level: 5,
-    totalXp: 500,
-    xpToNextLevel: 1000,
-    gold: 250,
-    questsCompleted: 10,
-    totalSkillXp: 300,
+// ============================================================================
+// ANIMATION CONTROL HELPERS
+// ============================================================================
+
+/// Helper to play quest complete animation and sound
+Future<void> playQuestCompleteAnimation(WidgetRef ref) async {
+  final audioService = ref.read(audioServiceProvider);
+  
+  // Play sound
+  await audioService.playQuestCompleteSound();
+  
+  // Show animation
+  await ref.read(
+    showRewardProvider({
+      'title': 'Quest Complete!',
+      'icon': '⭐',
+      'amount': '+100 XP',
+      'color': const Color(0xFFFCD34D),
+    }).future,
   );
-});
+}
 
-/// Dummy boss
-final bossProvider = StateProvider<Boss?>((ref) {
-  return Boss(
-    id: 'boss-1',
-    familyId: 'family-1',
-    name: 'The Chaos Goblin',
-    maxHp: 1000,
-    currentHp: 750,
-    imageUrl: null,
-    defeatedAt: DateTime.now().add(const Duration(days: 30)),
-    isActive: true,
+/// Helper to play level up animation and sound
+Future<void> playLevelUpAnimation(
+  WidgetRef ref, {
+  required int level,
+}) async {
+  final audioService = ref.read(audioServiceProvider);
+  
+  // Play sound
+  await audioService.playLevelUpSound();
+  
+  // Show animation
+  await ref.read(
+    showRewardProvider({
+      'title': 'Level Up!',
+      'icon': '🎉',
+      'amount': 'Level $level',
+      'color': const Color(0xFF818CF8),
+    }).future,
   );
-});
+}
 
-/// Dummy member skills
-final memberSkillsProvider = FutureProvider<List<MemberSkill>>((ref) async {
-  return [
-    MemberSkill(
-      id: '1',
-      memberId: 'demo-user-1',
-      skillId: '1',
-      level: 3,
-      xp: 150,
-      xpNeeded: 300,
-    ),
-    MemberSkill(
-      id: '2',
-      memberId: 'demo-user-1',
-      skillId: '2',
-      level: 2,
-      xp: 50,
-      xpNeeded: 200,
-    ),
-  ];
-});
+/// Helper to play achievement unlock
+Future<void> playAchievementUnlock(
+  WidgetRef ref, {
+  required String achievementName,
+}) async {
+  final audioService = ref.read(audioServiceProvider);
+  
+  // Play sound
+  await audioService.playAchievementUnlockSound();
+  
+  // Show animation
+  await ref.read(
+    showRewardProvider({
+      'title': 'Achievement Unlocked!',
+      'icon': '🏆',
+      'amount': achievementName,
+      'color': const Color(0xFFFCD34D),
+    }).future,
+  );
+}
 
-/// Dummy family invitations
-final familyInvitationsProvider = FutureProvider<List<FamilyInvitation>>((ref) async {
-  return [
-    FamilyInvitation(
-      id: 'inv-1',
-      familyId: 'family-1',
-      invitedEmail: 'brother@example.com',
-      role: FamilyRole.adventurer,
-      status: 'pending',
-      expiresAt: DateTime.now().add(const Duration(days: 7)),
-      createdAt: DateTime.now(),
-    ),
-  ];
-});
-
-/// Dummy chronicle entries
-final chronicleProvider = FutureProvider<List<Chronicle>>((ref) async {
-  return [
-    Chronicle(
-      id: '1',
-      familyId: 'family-1',
-      type: 'quest_completed',
-      title: 'Clean the house',
-      description: 'Alice completed Clean the house',
-      createdAt: DateTime.now().subtract(const Duration(hours: 2)),
-    ),
-    Chronicle(
-      id: '2',
-      familyId: 'family-1',
-      type: 'level_up',
-      title: 'Alice reached level 5',
-      description: 'Alice has leveled up!',
-      createdAt: DateTime.now().subtract(const Duration(days: 1)),
-    ),
-  ];
-});
-
-// ============================================================================
-// SERVICE PROVIDERS (for future implementation)
-// ============================================================================
-
-/// Quest service provider (placeholder)
-final questServiceProvider = Provider<dynamic>((ref) {
-  // TODO: Implement actual service
-  return null;
-});
-
-/// Reward service provider (placeholder)
-final rewardServiceProvider = Provider<dynamic>((ref) {
-  // TODO: Implement actual service
-  return null;
-});
-
-/// Boss service provider (placeholder)
-final bossServiceProvider = Provider<dynamic>((ref) {
-  // TODO: Implement actual service
-  return null;
-});
-
-/// Skill service provider (placeholder)
-final skillServiceProvider = Provider<dynamic>((ref) {
-  // TODO: Implement actual service
-  return null;
-});
-
-/// Invitation service provider (placeholder)
-final invitationServiceProvider = Provider<dynamic>((ref) {
-  // TODO: Implement actual service
-  return null;
-});
+/// Helper to play reward animation
+Future<void> playRewardAnimation(
+  WidgetRef ref, {
+  required String title,
+  required String icon,
+  required String amount,
+  required Color color,
+  bool playSound = true,
+}) async {
+  if (playSound) {
+    final audioService = ref.read(audioServiceProvider);
+    await audioService.playCoinSound();
+  }
+  
+  await ref.read(
+    showRewardProvider({
+      'title': title,
+      'icon': icon,
+      'amount': amount,
+      'color': color,
+    }).future,
+  );
+}
