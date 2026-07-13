@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class AdvancedBossScreen extends ConsumerStatefulWidget {
-  final String familyId;
 
   const AdvancedBossScreen({
     required this.familyId,
     super.key,
   });
+  final String familyId;
 
   @override
   ConsumerState<AdvancedBossScreen> createState() => _AdvancedBossScreenState();
@@ -17,7 +17,7 @@ class _AdvancedBossScreenState extends ConsumerState<AdvancedBossScreen>
     with TickerProviderStateMixin {
   late AnimationController _bossHealthAnimationController;
   late AnimationController _attackAnimationController;
-  int _selectedAttackType = 0; // 0: Basic, 1: Skill, 2: Combo
+  final int _selectedAttackType = 0; // 0: Basic, 1: Skill, 2: Combo
 
   @override
   void initState() {
@@ -41,8 +41,8 @@ class _AdvancedBossScreenState extends ConsumerState<AdvancedBossScreen>
 
   void _performAttack(int attackType) async {
     // Calculate damage based on attack type
-    int damage = 0;
-    String attackName = '';
+    var damage = 0;
+    var attackName = '';
 
     switch (attackType) {
       case 0: // Basic
@@ -60,7 +60,7 @@ class _AdvancedBossScreenState extends ConsumerState<AdvancedBossScreen>
     }
 
     // Animate attack
-    _attackAnimationController.forward(from: 0.0);
+    _attackAnimationController.forward(from: 0);
 
     // Show damage popup
     if (mounted) {
@@ -101,8 +101,7 @@ class _AdvancedBossScreenState extends ConsumerState<AdvancedBossScreen>
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
+  Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(
         title: const Text('Boss Battle'),
         centerTitle: true,
@@ -302,7 +301,6 @@ class _AdvancedBossScreenState extends ConsumerState<AdvancedBossScreen>
         ),
       ),
     );
-  }
 
   Widget _buildAttackButton({
     required int index,

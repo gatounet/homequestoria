@@ -84,9 +84,9 @@ class SkillService {
         });
       } else {
         // Update existing
-        int newXp = (existing['xp'] as int) + xp;
-        int level = existing['level'] as int;
-        int xpNeeded = existing['xp_needed'] as int;
+        var newXp = (existing['xp'] as int) + xp;
+        var level = existing['level'] as int;
+        var xpNeeded = existing['xp_needed'] as int;
 
         // Check level up
         while (newXp >= xpNeeded) {
@@ -142,8 +142,7 @@ class SkillService {
   }
 
   /// Stream member skills (real-time)
-  Stream<List<MemberSkill>> streamMemberSkills(String memberId) {
-    return _supabase
+  Stream<List<MemberSkill>> streamMemberSkills(String memberId) => _supabase
         .from('member_skills')
         .stream(primaryKey: ['id'])
         .eq('member_id', memberId)
@@ -162,5 +161,4 @@ class SkillService {
               })
               .toList();
         });
-  }
 }

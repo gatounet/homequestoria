@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class AchievementsScreen extends ConsumerStatefulWidget {
-  final String memberId;
 
   const AchievementsScreen({
     required this.memberId,
     super.key,
   });
+  final String memberId;
 
   @override
   ConsumerState<AchievementsScreen> createState() => _AchievementsScreenState();
@@ -17,8 +17,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
   bool _showUnlockedOnly = false;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
+  Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(
         title: const Text('Achievements'),
         centerTitle: true,
@@ -214,14 +213,12 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
         ),
       ),
     );
-  }
 
   Widget _buildAchievementCategory({
     required String title,
     required String icon,
     required List<Widget> achievements,
-  }) {
-    return Column(
+  }) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
@@ -244,7 +241,6 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
         ...achievements,
       ],
     );
-  }
 
   Widget _buildAchievement({
     required String icon,
@@ -252,8 +248,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
     required String description,
     required bool unlocked,
     required String progress,
-  }) {
-    return Padding(
+  }) => Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Card(
         color: unlocked ? null : Colors.grey.shade100,
@@ -315,5 +310,4 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
         ),
       ),
     );
-  }
 }

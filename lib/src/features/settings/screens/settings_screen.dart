@@ -14,8 +14,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   String _themeMode = 'system';
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
+  Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(
         title: const Text('Settings'),
         centerTitle: true,
@@ -106,10 +105,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ],
       ),
     );
-  }
 
-  Widget _buildSectionHeader(String title) {
-    return Padding(
+  Widget _buildSectionHeader(String title) => Padding(
       padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
       child: Text(
         title,
@@ -120,7 +117,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
       ),
     );
-  }
 
   Widget _buildSettingsTile({
     required String title,
@@ -128,8 +124,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     VoidCallback? onTap,
     Widget? trailing,
     Color? titleColor,
-  }) {
-    return ListTile(
+  }) => ListTile(
       title: Text(
         title,
         style: TextStyle(color: titleColor),
@@ -138,21 +133,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       trailing: trailing ?? const Icon(Icons.chevron_right),
       onTap: onTap,
     );
-  }
 
   Widget _buildSwitchTile({
     required String title,
     required String subtitle,
     required bool value,
     required Function(bool) onChanged,
-  }) {
-    return SwitchListTile(
+  }) => SwitchListTile(
       title: Text(title),
       subtitle: Text(subtitle),
       value: value,
       onChanged: onChanged,
     );
-  }
 
   Widget _buildDropdownTile({
     required String title,
@@ -160,8 +152,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     required String value,
     required List<String> options,
     required Function(String) onChanged,
-  }) {
-    return ListTile(
+  }) => ListTile(
       title: Text(title),
       subtitle: Text(subtitle),
       trailing: DropdownButton<String>(
@@ -178,7 +169,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         },
       ),
     );
-  }
 
   void _showSignOutConfirmation() {
     showDialog(

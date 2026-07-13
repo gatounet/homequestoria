@@ -37,8 +37,7 @@ class AppTheme {
   // LIGHT THEME
   // ============================================================================
 
-  static ThemeData get lightTheme {
-    return ThemeData(
+  static ThemeData get lightTheme => ThemeData(
       brightness: Brightness.light,
       useMaterial3: true,
       scaffoldBackgroundColor: bgLight,
@@ -289,14 +288,12 @@ class AppTheme {
         ),
       ),
     );
-  }
 
   // ============================================================================
   // DARK THEME
   // ============================================================================
 
-  static ThemeData get darkTheme {
-    return ThemeData(
+  static ThemeData get darkTheme => ThemeData(
       brightness: Brightness.dark,
       useMaterial3: true,
       scaffoldBackgroundColor: bgDark,
@@ -547,5 +544,4 @@ class AppTheme {
         ),
       ),
     );
-  }
 }

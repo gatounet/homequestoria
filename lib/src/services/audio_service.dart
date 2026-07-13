@@ -1,13 +1,13 @@
 import 'package:audioplayers/audioplayers.dart';
 
 class AudioService {
-  static final AudioService _instance = AudioService._internal();
 
   factory AudioService() {
     return _instance;
   }
 
   AudioService._internal();
+  static final AudioService _instance = AudioService._internal();
 
   final AudioPlayer _audioPlayer = AudioPlayer();
   final AudioPlayer _musicPlayer = AudioPlayer();

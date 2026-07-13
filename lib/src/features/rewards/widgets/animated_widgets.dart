@@ -8,9 +8,6 @@ import 'package:flutter/material.dart';
 // ============================================================================
 
 class RewardPopupAnimation extends StatefulWidget {
-  final int xpAmount;
-  final int goldAmount;
-  final VoidCallback? onComplete;
 
   const RewardPopupAnimation({
     super.key,
@@ -18,6 +15,9 @@ class RewardPopupAnimation extends StatefulWidget {
     required this.goldAmount,
     this.onComplete,
   });
+  final int xpAmount;
+  final int goldAmount;
+  final VoidCallback? onComplete;
 
   @override
   State<RewardPopupAnimation> createState() => _RewardPopupAnimationState();
@@ -41,7 +41,7 @@ class _RewardPopupAnimationState extends State<RewardPopupAnimation>
       vsync: this,
     );
     _scaleAnimation =
-        Tween<double>(begin: 0.0, end: 1.0).animate(
+        Tween<double>(begin: 0, end: 1).animate(
           CurvedAnimation(parent: _scaleController, curve: Curves.elasticOut),
         );
 
@@ -57,7 +57,7 @@ class _RewardPopupAnimationState extends State<RewardPopupAnimation>
       CurvedAnimation(parent: _floatController, curve: Curves.easeOut),
     );
 
-    _fadeAnimation = Tween<double>(begin: 1.0, end: 0.0).animate(
+    _fadeAnimation = Tween<double>(begin: 1, end: 0).animate(
       CurvedAnimation(parent: _floatController, curve: Curves.easeOut),
     );
 
@@ -77,8 +77,7 @@ class _RewardPopupAnimationState extends State<RewardPopupAnimation>
   }
 
   @override
-  Widget build(BuildContext context) {
-    return ScaleTransition(
+  Widget build(BuildContext context) => ScaleTransition(
       scale: _scaleAnimation,
       child: SlideTransition(
         position: _floatAnimation,
@@ -108,15 +107,9 @@ class _RewardPopupAnimationState extends State<RewardPopupAnimation>
         ),
       ),
     );
-  }
 }
 
 class _RewardBubble extends StatefulWidget {
-  final String icon;
-  final int amount;
-  final String label;
-  final Color color;
-  final Duration delay;
 
   const _RewardBubble({
     required this.icon,
@@ -125,6 +118,11 @@ class _RewardBubble extends StatefulWidget {
     required this.color,
     required this.delay,
   });
+  final String icon;
+  final int amount;
+  final String label;
+  final Color color;
+  final Duration delay;
 
   @override
   State<_RewardBubble> createState() => _RewardBubbleState();
@@ -142,7 +140,7 @@ class _RewardBubbleState extends State<_RewardBubble>
       duration: const Duration(milliseconds: 600),
       vsync: this,
     );
-    _scaleAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
+    _scaleAnim = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
     );
 
@@ -158,8 +156,7 @@ class _RewardBubbleState extends State<_RewardBubble>
   }
 
   @override
-  Widget build(BuildContext context) {
-    return ScaleTransition(
+  Widget build(BuildContext context) => ScaleTransition(
       scale: _scaleAnim,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -195,7 +192,6 @@ class _RewardBubbleState extends State<_RewardBubble>
         ),
       ),
     );
-  }
 }
 
 // ============================================================================
@@ -203,9 +199,6 @@ class _RewardBubbleState extends State<_RewardBubble>
 // ============================================================================
 
 class BossHpBar extends StatefulWidget {
-  final double currentHp;
-  final double maxHp;
-  final bool showAnimation;
 
   const BossHpBar({
     super.key,
@@ -213,6 +206,9 @@ class BossHpBar extends StatefulWidget {
     required this.maxHp,
     this.showAnimation = true,
   });
+  final double currentHp;
+  final double maxHp;
+  final bool showAnimation;
 
   @override
   State<BossHpBar> createState() => _BossHpBarState();
@@ -244,7 +240,7 @@ class _BossHpBarState extends State<BossHpBar>
         end: widget.currentHp / widget.maxHp,
       ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
 
-      _controller.forward(from: 0.0);
+      _controller.forward(from: 0);
     }
   }
 
@@ -301,8 +297,7 @@ class _BossHpBarState extends State<BossHpBar>
               if (widget.showAnimation && _hpAnimation.value > 0)
                 AnimatedBuilder(
                   animation: _hpAnimation,
-                  builder: (context, child) {
-                    return Container(
+                  builder: (context, child) => Container(
                       height: 32,
                       width: MediaQuery.of(context).size.width * 0.7 * _hpAnimation.value,
                       decoration: BoxDecoration(
@@ -313,8 +308,7 @@ class _BossHpBarState extends State<BossHpBar>
                         ),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                    );
-                  },
+                    ),
                 )
               else
                 Container(
@@ -332,16 +326,14 @@ class _BossHpBarState extends State<BossHpBar>
               // Shimmer effect
               if (percent > 0)
                 ShaderMask(
-                  shaderCallback: (bounds) {
-                    return LinearGradient(
+                  shaderCallback: (bounds) => LinearGradient(
                       colors: [
                         Colors.white.withAlpha(0),
                         Colors.white.withAlpha(76),
                         Colors.white.withAlpha(0),
                       ],
                       stops: const [0.0, 0.5, 1.0],
-                    ).createShader(bounds);
-                  },
+                    ).createShader(bounds),
                   child: Container(
                     height: 32,
                     decoration: BoxDecoration(
@@ -363,10 +355,6 @@ class _BossHpBarState extends State<BossHpBar>
 // ============================================================================
 
 class SkillProgressCard extends StatelessWidget {
-  final String skillName;
-  final String skillIcon;
-  final int level;
-  final double progressPercent;
 
   const SkillProgressCard({
     super.key,
@@ -375,10 +363,13 @@ class SkillProgressCard extends StatelessWidget {
     required this.level,
     required this.progressPercent,
   });
+  final String skillName;
+  final String skillIcon;
+  final int level;
+  final double progressPercent;
 
   @override
-  Widget build(BuildContext context) {
-    return Card(
+  Widget build(BuildContext context) => Card(
       elevation: 4,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
@@ -437,7 +428,6 @@ class SkillProgressCard extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 // ============================================================================
@@ -445,14 +435,14 @@ class SkillProgressCard extends StatelessWidget {
 // ============================================================================
 
 class LevelUpCelebration extends StatefulWidget {
-  final int newLevel;
-  final VoidCallback? onComplete;
 
   const LevelUpCelebration({
     super.key,
     required this.newLevel,
     this.onComplete,
   });
+  final int newLevel;
+  final VoidCallback? onComplete;
 
   @override
   State<LevelUpCelebration> createState() => _LevelUpCelebrationState();
@@ -473,7 +463,7 @@ class _LevelUpCelebrationState extends State<LevelUpCelebration>
       duration: const Duration(milliseconds: 600),
       vsync: this,
     );
-    _scaleAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+    _scaleAnimation = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _scaleController, curve: Curves.elasticOut),
     );
 
@@ -482,7 +472,7 @@ class _LevelUpCelebrationState extends State<LevelUpCelebration>
       vsync: this,
     )..repeat();
     _rotateAnimation =
-        Tween<double>(begin: 0.0, end: 2.0).animate(_rotateController);
+        Tween<double>(begin: 0, end: 2).animate(_rotateController);
 
     _scaleController.forward().then((_) {
       Future.delayed(const Duration(seconds: 2), () {
@@ -499,8 +489,7 @@ class _LevelUpCelebrationState extends State<LevelUpCelebration>
   }
 
   @override
-  Widget build(BuildContext context) {
-    return ScaleTransition(
+  Widget build(BuildContext context) => ScaleTransition(
       scale: _scaleAnimation,
       child: Center(
         child: Column(
@@ -545,7 +534,6 @@ class _LevelUpCelebrationState extends State<LevelUpCelebration>
         ),
       ),
     );
-  }
 }
 
 // ============================================================================
@@ -553,9 +541,6 @@ class _LevelUpCelebrationState extends State<LevelUpCelebration>
 // ============================================================================
 
 class XpProgressIndicator extends StatelessWidget {
-  final int currentXp;
-  final int nextLevelXp;
-  final int level;
 
   const XpProgressIndicator({
     super.key,
@@ -563,6 +548,9 @@ class XpProgressIndicator extends StatelessWidget {
     required this.nextLevelXp,
     required this.level,
   });
+  final int currentXp;
+  final int nextLevelXp;
+  final int level;
 
   @override
   Widget build(BuildContext context) {

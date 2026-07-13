@@ -7,8 +7,7 @@ class HomequestoriaApp extends ConsumerWidget {
   const HomequestoriaApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return MaterialApp.router(
+  Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
       title: 'Homequestoria',
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
@@ -16,5 +15,4 @@ class HomequestoriaApp extends ConsumerWidget {
       routerConfig: appRouter,
       debugShowCheckedModeBanner: false,
     );
-  }
 }

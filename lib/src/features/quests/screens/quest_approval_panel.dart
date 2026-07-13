@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class QuestApprovalPanel extends ConsumerStatefulWidget {
-  final String questId;
-  final String questTitle;
 
   const QuestApprovalPanel({
     super.key,
     required this.questId,
     required this.questTitle,
   });
+  final String questId;
+  final String questTitle;
 
   @override
   ConsumerState<QuestApprovalPanel> createState() =>
@@ -21,8 +21,7 @@ class _QuestApprovalPanelState extends ConsumerState<QuestApprovalPanel> {
   String _approvalNote = '';
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
+  Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(
         title: const Text('Approve Quest'),
       ),
@@ -125,7 +124,6 @@ class _QuestApprovalPanelState extends ConsumerState<QuestApprovalPanel> {
         ],
       ),
     );
-  }
 
   Future<void> _approveQuest() async {
     setState(() => _isProcessing = true);

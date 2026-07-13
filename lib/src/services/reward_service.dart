@@ -33,7 +33,7 @@ class RewardService {
       final newTotalXp = currentXp + xpReward;
 
       // Calculate if level up (simple: 1000 XP per level)
-      final xpPerLevel = 1000;
+      const xpPerLevel = 1000;
       final newLevel = (newTotalXp / xpPerLevel).floor() + 1;
       final isLevelUp = newLevel > currentLevel;
 
@@ -98,8 +98,7 @@ class RewardService {
   }
 
   /// Stream member progression (real-time)
-  Stream<MemberProgression?> streamMemberProgression(String memberId) {
-    return _supabase
+  Stream<MemberProgression?> streamMemberProgression(String memberId) => _supabase
         .from('profiles')
         .stream(primaryKey: ['id'])
         .eq('id', memberId)
@@ -116,7 +115,6 @@ class RewardService {
             totalSkillXp: 0,
           );
         });
-  }
 
   /// Get recent rewards
   Future<List<dynamic>> getRecentRewards(String familyId, {int limit = 10}) async {

@@ -57,7 +57,7 @@ class BossService {
           .eq('id', bossId)
           .single();
 
-      int currentHp = bossResponse['current_hp'] as int;
+      var currentHp = bossResponse['current_hp'] as int;
       final maxHp = bossResponse['max_hp'] as int;
 
       // Reduce HP
@@ -89,8 +89,8 @@ class BossService {
           .eq('boss_id', bossId)
           .eq('family_id', familyId);
 
-      int total = 0;
-      for (var item in response as List<dynamic>) {
+      var total = 0;
+      for (final item in response as List<dynamic>) {
         total += item['damage_amount'] as int;
       }
 
@@ -144,8 +144,7 @@ class BossService {
   }
 
   /// Stream boss (real-time updates)
-  Stream<Boss?> streamBoss(String familyId) {
-    return _supabase
+  Stream<Boss?> streamBoss(String familyId) => _supabase
         .from('bosses')
         .stream(primaryKey: ['id'])
         .eq('family_id', familyId)
@@ -166,5 +165,4 @@ class BossService {
             isActive: data['is_active'] as bool,
           );
         });
-  }
 }

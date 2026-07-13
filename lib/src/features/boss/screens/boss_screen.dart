@@ -171,14 +171,14 @@ class _BossScreenState extends ConsumerState<BossScreen> {
                               ),
                             ],
                           ),
-                          Column(
+                          const Column(
                             children: [
-                              const Text(
+                              Text(
                                 'Family Members',
                                 style: TextStyle(fontSize: 12),
                               ),
-                              const SizedBox(height: 8),
-                              const Text(
+                              SizedBox(height: 8),
+                              Text(
                                 '3',
                                 style: TextStyle(
                                   fontSize: 24,
@@ -188,14 +188,14 @@ class _BossScreenState extends ConsumerState<BossScreen> {
                               ),
                             ],
                           ),
-                          Column(
+                          const Column(
                             children: [
-                              const Text(
+                              Text(
                                 'Reward',
                                 style: TextStyle(fontSize: 12),
                               ),
-                              const SizedBox(height: 8),
-                              const Text(
+                              SizedBox(height: 8),
+                              Text(
                                 '500 XP',
                                 style: TextStyle(
                                   fontSize: 24,

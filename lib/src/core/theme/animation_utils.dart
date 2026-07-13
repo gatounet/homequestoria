@@ -12,7 +12,7 @@ class AnimationConfig {
   static const Duration verySlow = Duration(milliseconds: 1000);
 
   // Curves
-  static const Curve easeInOutCubic = Cubic(0.645, 0.045, 0.355, 1.0);
+  static const Curve easeInOutCubic = Cubic(0.645, 0.045, 0.355, 1);
   static const Curve easeOutElastic = Cubic(0.175, 0.885, 0.32, 1.275);
   static const Curve easeOutBack = Cubic(0.175, 0.885, 0.32, 1.275);
   static const Curve bounceOut = Cubic(0.68, -0.55, 0.265, 1.55);
@@ -24,9 +24,9 @@ class AnimationConfig {
 
 /// Slide transition from bottom
 class SlideFromBottomPageRoute<T> extends PageRoute<T> {
-  final Widget page;
 
   SlideFromBottomPageRoute({required this.page});
+  final Widget page;
 
   @override
   Color? get barrierColor => null;
@@ -45,28 +45,24 @@ class SlideFromBottomPageRoute<T> extends PageRoute<T> {
 
   @override
   Widget buildPage(BuildContext context, Animation<double> animation,
-      Animation<double> secondaryAnimation) {
-    return SlideTransition(
+      Animation<double> secondaryAnimation) => SlideTransition(
       position: animation.drive(
         Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero)
             .chain(CurveTween(curve: Curves.easeOutCubic)),
       ),
       child: page,
     );
-  }
 
   @override
   Widget buildTransitions(BuildContext context, Animation<double> animation,
-      Animation<double> secondaryAnimation, Widget child) {
-    return child;
-  }
+      Animation<double> secondaryAnimation, Widget child) => child;
 }
 
 /// Fade transition
 class FadePageRoute<T> extends PageRoute<T> {
-  final Widget page;
 
   FadePageRoute({required this.page});
+  final Widget page;
 
   @override
   Color? get barrierColor => null;
@@ -85,22 +81,18 @@ class FadePageRoute<T> extends PageRoute<T> {
 
   @override
   Widget buildPage(BuildContext context, Animation<double> animation,
-      Animation<double> secondaryAnimation) {
-    return FadeTransition(opacity: animation, child: page);
-  }
+      Animation<double> secondaryAnimation) => FadeTransition(opacity: animation, child: page);
 
   @override
   Widget buildTransitions(BuildContext context, Animation<double> animation,
-      Animation<double> secondaryAnimation, Widget child) {
-    return child;
-  }
+      Animation<double> secondaryAnimation, Widget child) => child;
 }
 
 /// Scale transition
 class ScalePageRoute<T> extends PageRoute<T> {
-  final Widget page;
 
   ScalePageRoute({required this.page});
+  final Widget page;
 
   @override
   Color? get barrierColor => Colors.black26;
@@ -119,21 +111,17 @@ class ScalePageRoute<T> extends PageRoute<T> {
 
   @override
   Widget buildPage(BuildContext context, Animation<double> animation,
-      Animation<double> secondaryAnimation) {
-    return ScaleTransition(
+      Animation<double> secondaryAnimation) => ScaleTransition(
       scale: animation.drive(
         Tween<double>(begin: 0.9, end: 1.0)
             .chain(CurveTween(curve: Curves.easeOutBack)),
       ),
       child: page,
     );
-  }
 
   @override
   Widget buildTransitions(BuildContext context, Animation<double> animation,
-      Animation<double> secondaryAnimation, Widget child) {
-    return child;
-  }
+      Animation<double> secondaryAnimation, Widget child) => child;
 }
 
 // ============================================================================
@@ -142,10 +130,6 @@ class ScalePageRoute<T> extends PageRoute<T> {
 
 /// Pulse animation widget
 class PulseAnimation extends StatefulWidget {
-  final Widget child;
-  final Duration duration;
-  final double minOpacity;
-  final double maxOpacity;
 
   const PulseAnimation({
     required this.child,
@@ -154,6 +138,10 @@ class PulseAnimation extends StatefulWidget {
     this.maxOpacity = 1.0,
     super.key,
   });
+  final Widget child;
+  final Duration duration;
+  final double minOpacity;
+  final double maxOpacity;
 
   @override
   State<PulseAnimation> createState() => _PulseAnimationState();
@@ -185,16 +173,11 @@ class _PulseAnimationState extends State<PulseAnimation>
   }
 
   @override
-  Widget build(BuildContext context) {
-    return FadeTransition(opacity: _animation, child: widget.child);
-  }
+  Widget build(BuildContext context) => FadeTransition(opacity: _animation, child: widget.child);
 }
 
 /// Bounce animation widget
 class BounceAnimation extends StatefulWidget {
-  final Widget child;
-  final Duration duration;
-  final double displacement;
 
   const BounceAnimation({
     required this.child,
@@ -202,6 +185,9 @@ class BounceAnimation extends StatefulWidget {
     this.displacement = 10.0,
     super.key,
   });
+  final Widget child;
+  final Duration duration;
+  final double displacement;
 
   @override
   State<BounceAnimation> createState() => _BounceAnimationState();
@@ -235,16 +221,11 @@ class _BounceAnimationState extends State<BounceAnimation>
   }
 
   @override
-  Widget build(BuildContext context) {
-    return SlideTransition(position: _animation, child: widget.child);
-  }
+  Widget build(BuildContext context) => SlideTransition(position: _animation, child: widget.child);
 }
 
 /// Rotate animation widget
 class RotateAnimation extends StatefulWidget {
-  final Widget child;
-  final Duration duration;
-  final double turns;
 
   const RotateAnimation({
     required this.child,
@@ -252,6 +233,9 @@ class RotateAnimation extends StatefulWidget {
     this.turns = 1.0,
     super.key,
   });
+  final Widget child;
+  final Duration duration;
+  final double turns;
 
   @override
   State<RotateAnimation> createState() => _RotateAnimationState();
@@ -271,7 +255,7 @@ class _RotateAnimationState extends State<RotateAnimation>
     )..repeat();
 
     _animation =
-        Tween<double>(begin: 0.0, end: widget.turns).animate(_controller);
+        Tween<double>(begin: 0, end: widget.turns).animate(_controller);
   }
 
   @override
@@ -281,17 +265,11 @@ class _RotateAnimationState extends State<RotateAnimation>
   }
 
   @override
-  Widget build(BuildContext context) {
-    return RotationTransition(turns: _animation, child: widget.child);
-  }
+  Widget build(BuildContext context) => RotationTransition(turns: _animation, child: widget.child);
 }
 
 /// Scale pulse animation widget
 class ScalePulseAnimation extends StatefulWidget {
-  final Widget child;
-  final Duration duration;
-  final double minScale;
-  final double maxScale;
 
   const ScalePulseAnimation({
     required this.child,
@@ -300,6 +278,10 @@ class ScalePulseAnimation extends StatefulWidget {
     this.maxScale = 1.05,
     super.key,
   });
+  final Widget child;
+  final Duration duration;
+  final double minScale;
+  final double maxScale;
 
   @override
   State<ScalePulseAnimation> createState() => _ScalePulseAnimationState();
@@ -333,9 +315,7 @@ class _ScalePulseAnimationState extends State<ScalePulseAnimation>
   }
 
   @override
-  Widget build(BuildContext context) {
-    return ScaleTransition(scale: _animation, child: widget.child);
-  }
+  Widget build(BuildContext context) => ScaleTransition(scale: _animation, child: widget.child);
 }
 
 // ============================================================================
@@ -368,10 +348,6 @@ Future<void> showRewardAnimation(
 
 /// Reward animation dialog widget
 class RewardAnimationDialog extends StatefulWidget {
-  final String title;
-  final String icon;
-  final String amount;
-  final Color color;
 
   const RewardAnimationDialog({
     required this.title,
@@ -380,6 +356,10 @@ class RewardAnimationDialog extends StatefulWidget {
     required this.color,
     super.key,
   });
+  final String title;
+  final String icon;
+  final String amount;
+  final Color color;
 
   @override
   State<RewardAnimationDialog> createState() => _RewardAnimationDialogState();
@@ -406,11 +386,11 @@ class _RewardAnimationDialogState extends State<RewardAnimationDialog>
       vsync: this,
     );
 
-    _scaleAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+    _scaleAnimation = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _scaleController, curve: Curves.elasticOut),
     );
 
-    _opacityAnimation = Tween<double>(begin: 1.0, end: 0.0).animate(
+    _opacityAnimation = Tween<double>(begin: 1, end: 0).animate(
       CurvedAnimation(parent: _opacityController, curve: Curves.easeInQuad),
     );
 
@@ -426,8 +406,7 @@ class _RewardAnimationDialogState extends State<RewardAnimationDialog>
   }
 
   @override
-  Widget build(BuildContext context) {
-    return ScaleTransition(
+  Widget build(BuildContext context) => ScaleTransition(
       scale: _scaleAnimation,
       child: FadeTransition(
         opacity: _opacityAnimation,
@@ -477,5 +456,4 @@ class _RewardAnimationDialogState extends State<RewardAnimationDialog>
         ),
       ),
     );
-  }
 }

@@ -1,52 +1,152 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../models/models.dart';
 
 class FamilyService {
   final SupabaseClient _supabase = Supabase.instance.client;
 
-  /// Get user's family
-  Future<Map<String, dynamic>?> getFamily(String memberId) async {
+  // ============================================================================
+  // CREATE FAMILY
+  // ============================================================================
+
+  /// Create a new family
+  Future<Map<String, dynamic>?> createFamily({
+    required String familyName,
+  }) async {
     try {
-      // Get member's family ID first
-      final memberResponse = await _supabase
-          .from('profiles')
-          .select('family_id')
-          .eq('id', memberId)
+      final userId = _supabase.auth.currentUser?.id;
+      if (userId == null) {
+        throw Exception('User not authenticated');
+      }
+
+      // Generate unique family code
+      final familyCode = _generateFamilyCode();
+
+      final response = await _supabase
+          .from('families')
+          .insert({
+            'name': familyName,
+            'code': familyCode,
+            'created_by': userId,
+          })
+          .select()
           .single();
 
-      final familyId = memberResponse['family_id'] as String?;
+      print('✅ Family created: $familyName (Code: $familyCode)');
+      return response;
+    } catch (e) {
+      print('❌ Error creating family: $e');
+      return null;
+    }
+  }
+
+  // ============================================================================
+  // JOIN FAMILY
+  // ============================================================================
+
+  /// Join a family by code
+  Future<Map<String, dynamic>?> joinFamilyByCode(String familyCode) async {
+    try {
+      final userId = _supabase.auth.currentUser?.id;
+      if (userId == null) {
+        throw Exception('User not authenticated');
+      }
+
+      // Find family by code
+      final familyResponse = await _supabase
+          .from('families')
+          .select()
+          .eq('code', familyCode.toUpperCase())
+          .single();
+
+      final family = familyResponse;
+      final familyId = family['id'] as String;
+
+      // Update user profile with family_id
+      await _supabase
+          .from('profiles')
+          .update({'family_id': familyId})
+          .eq('id', userId);
+
+      print('✅ Joined family: ${family['name']} (Code: $familyCode)');
+      return family;
+    } on PostgrestException catch (e) {
+      if (e.code == 'PGRST116') {
+        print('❌ Family code not found');
+        throw Exception('Invalid family code');
+      }
+      throw Exception('Error joining family: ${e.message}');
+    } catch (e) {
+      print('❌ Error joining family: $e');
+      return null;
+    }
+  }
+
+  // ============================================================================
+  // GET FAMILY
+  // ============================================================================
+
+  /// Get current user's family
+  Future<Map<String, dynamic>?> getCurrentUserFamily() async {
+    try {
+      final userId = _supabase.auth.currentUser?.id;
+      if (userId == null) return null;
+
+      final profile = await _supabase
+          .from('profiles')
+          .select('family_id')
+          .eq('id', userId)
+          .single();
+
+      final familyId = profile['family_id'] as String?;
       if (familyId == null) return null;
 
-      // Get family details
-      final response = await _supabase
+      final family = await _supabase
           .from('families')
           .select()
           .eq('id', familyId)
           .single();
 
-      return response as Map<String, dynamic>;
+      return family;
     } catch (e) {
       print('❌ Error fetching family: $e');
       return null;
     }
   }
 
-  /// Get family members
+  /// Get family by ID
+  Future<Map<String, dynamic>?> getFamilyById(String familyId) async {
+    try {
+      final response = await _supabase
+          .from('families')
+          .select()
+          .eq('id', familyId)
+          .single();
+
+      return response;
+    } catch (e) {
+      print('❌ Error fetching family: $e');
+      return null;
+    }
+  }
+
+  // ============================================================================
+  // GET FAMILY MEMBERS
+  // ============================================================================
+
+  /// Get all members of a family
   Future<List<Map<String, dynamic>>> getFamilyMembers(String familyId) async {
     try {
       final response = await _supabase
           .from('profiles')
           .select('''
             id,
+            email,
             display_name,
-            role,
-            level,
-            total_xp,
             avatar_url,
-            created_at
+            level,
+            total_xp
           ''')
           .eq('family_id', familyId)
-          .order('created_at', ascending: true);
+          .order('display_name', ascending: true);
 
       return (response as List<dynamic>)
           .map((item) => item as Map<String, dynamic>)
@@ -57,150 +157,64 @@ class FamilyService {
     }
   }
 
-  /// Create family
-  Future<String?> createFamily({
-    required String ownerId,
-    required String name,
-    String? description,
-  }) async {
-    try {
-      final response = await _supabase
-          .from('families')
-          .insert({
-            'name': name,
-            'description': description,
-            'owner_id': ownerId,
-          })
-          .select()
-          .single();
-
-      final familyId = response['id'] as String;
-
-      // Update owner profile
-      await _supabase
-          .from('profiles')
-          .update({'family_id': familyId})
-          .eq('id', ownerId);
-
-      return familyId;
-    } catch (e) {
-      print('❌ Error creating family: $e');
-      return null;
-    }
-  }
-
-  /// Send family invitation
-  Future<bool> inviteMember({
-    required String familyId,
-    required String invitedBy,
-    required String invitedEmail,
-    required String role,
-  }) async {
-    try {
-      final expiresAt =
-          DateTime.now().add(const Duration(days: 7)).toIso8601String();
-
-      await _supabase.from('family_invitations').insert({
-        'family_id': familyId,
-        'invited_by': invitedBy,
-        'invited_email': invitedEmail,
-        'role': role,
-        'status': 'pending',
-        'expires_at': expiresAt,
-      });
-
-      return true;
-    } catch (e) {
-      print('❌ Error sending invitation: $e');
-      return false;
-    }
-  }
-
-  /// Get pending invitations for family
-  Future<List<FamilyInvitation>> getPendingInvitations(
-      String familyId) async {
-    try {
-      final response = await _supabase
-          .from('family_invitations')
-          .select()
-          .eq('family_id', familyId)
-          .eq('status', 'pending')
-          .order('created_at', ascending: false);
-
-      return (response as List<dynamic>)
-          .map((item) {
-            final data = item as Map<String, dynamic>;
-            return FamilyInvitation(
-              id: data['id'] as String,
-              familyId: familyId,
-              invitedEmail: data['invited_email'] as String,
-              role: FamilyRole.adventurer, // Parse from role string
-              status: data['status'] as String,
-              expiresAt: DateTime.parse(data['expires_at'] as String),
-              createdAt: DateTime.parse(data['created_at'] as String),
-            );
-          })
-          .toList();
-    } catch (e) {
-      print('❌ Error fetching invitations: $e');
-      return [];
-    }
-  }
-
-  /// Accept invitation
-  Future<bool> acceptInvitation({
-    required String invitationId,
-    required String userId,
-    required String familyId,
-  }) async {
-    try {
-      // Update invitation
-      await _supabase
-          .from('family_invitations')
-          .update({
-            'status': 'accepted',
-            'accepted_by': userId,
-          })
-          .eq('id', invitationId);
-
-      // Add user to family
-      await _supabase
-          .from('profiles')
-          .update({'family_id': familyId})
-          .eq('id', userId);
-
-      return true;
-    } catch (e) {
-      print('❌ Error accepting invitation: $e');
-      return false;
-    }
-  }
-
-  /// Reject invitation
-  Future<bool> rejectInvitation(String invitationId) async {
-    try {
-      await _supabase
-          .from('family_invitations')
-          .update({'status': 'declined'})
-          .eq('id', invitationId);
-
-      return true;
-    } catch (e) {
-      print('❌ Error rejecting invitation: $e');
-      return false;
-    }
-  }
-
-  /// Stream family members (real-time)
-  Stream<List<Map<String, dynamic>>> streamFamilyMembers(String familyId) {
-    return _supabase
+  /// Stream family members in real-time
+  Stream<List<Map<String, dynamic>>> streamFamilyMembers(String familyId) => _supabase
         .from('profiles')
         .stream(primaryKey: ['id'])
         .eq('family_id', familyId)
+        .order('display_name', ascending: true)
         .map((list) {
           return (list as List<dynamic>)
               .map((item) => item as Map<String, dynamic>)
               .toList();
         });
+
+  // ============================================================================
+  // LEAVE FAMILY
+  // ============================================================================
+
+  /// Leave current family
+  Future<bool> leaveFamily() async {
+    try {
+      final userId = _supabase.auth.currentUser?.id;
+      if (userId == null) return false;
+
+      await _supabase
+          .from('profiles')
+          .update({'family_id': null})
+          .eq('id', userId);
+
+      print('✅ Left family');
+      return true;
+    } catch (e) {
+      print('❌ Error leaving family: $e');
+      return false;
+    }
+  }
+
+  // ============================================================================
+  // HELPER METHODS
+  // ============================================================================
+
+  /// Generate a unique family code (6 uppercase letters + numbers)
+  String _generateFamilyCode() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    final random = List.generate(6, (index) => chars[(index * 7) % chars.length]).join();
+    return random;
+  }
+
+  /// Check if family code exists
+  Future<bool> familyCodeExists(String familyCode) async {
+    try {
+      final response = await _supabase
+          .from('families')
+          .select('id')
+          .eq('code', familyCode.toUpperCase())
+          .single();
+
+      return response != null;
+    } catch (e) {
+      return false;
+    }
   }
 }

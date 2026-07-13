@@ -35,8 +35,7 @@ class ChronicleService {
   }
 
   /// Stream family activity (real-time) - NO PROFILES QUERY
-  Stream<List<Map<String, dynamic>>> streamFamilyChronicle(String familyId) {
-    return _supabase
+  Stream<List<Map<String, dynamic>>> streamFamilyChronicle(String familyId) => _supabase
         .from('chronicle')
         .stream(primaryKey: ['id'])
         .eq('family_id', familyId)
@@ -47,7 +46,6 @@ class ChronicleService {
               .map((item) => item as Map<String, dynamic>)
               .toList();
         });
-  }
 
   /// Add event to chronicle
   /// memberId can be null for family-wide events (boss defeated, new quest added, etc.)
@@ -83,8 +81,7 @@ class ChronicleService {
     required String memberName,
     required String questTitle,
     required int xpReward,
-  }) async {
-    return await addChronicleEvent(
+  }) async => await addChronicleEvent(
       familyId: familyId,
       memberId: memberId,
       eventType: 'quest_completed',
@@ -96,7 +93,6 @@ class ChronicleService {
         'member_name': memberName,
       },
     );
-  }
 
   /// Log level up
   Future<bool> logLevelUp({
@@ -104,8 +100,7 @@ class ChronicleService {
     required String memberId,
     required String memberName,
     required int newLevel,
-  }) async {
-    return await addChronicleEvent(
+  }) async => await addChronicleEvent(
       familyId: familyId,
       memberId: memberId,
       eventType: 'level_up',
@@ -116,7 +111,6 @@ class ChronicleService {
         'member_name': memberName,
       },
     );
-  }
 
   /// Log achievement unlock
   Future<bool> logAchievementUnlock({
@@ -124,8 +118,7 @@ class ChronicleService {
     required String memberId,
     required String memberName,
     required String achievementName,
-  }) async {
-    return await addChronicleEvent(
+  }) async => await addChronicleEvent(
       familyId: familyId,
       memberId: memberId,
       eventType: 'achievement',
@@ -136,15 +129,13 @@ class ChronicleService {
         'member_name': memberName,
       },
     );
-  }
 
   /// Log boss defeated (family-wide event, no specific member)
   Future<bool> logBossDefeated({
     required String familyId,
     required String bossName,
     required int totalDamage,
-  }) async {
-    return await addChronicleEvent(
+  }) async => await addChronicleEvent(
       familyId: familyId,
       memberId: null,
       eventType: 'boss_defeated',
@@ -155,15 +146,13 @@ class ChronicleService {
         'total_damage': totalDamage,
       },
     );
-  }
 
   /// Log new quest added (system event, no specific member)
   Future<bool> logNewQuestAdded({
     required String familyId,
     required String questTitle,
     required int xpReward,
-  }) async {
-    return await addChronicleEvent(
+  }) async => await addChronicleEvent(
       familyId: familyId,
       memberId: null,
       eventType: 'quest_added',
@@ -174,14 +163,12 @@ class ChronicleService {
         'xp_reward': xpReward,
       },
     );
-  }
 
   /// Log new boss added (system event, no specific member)
   Future<bool> logNewBossAdded({
     required String familyId,
     required String bossName,
-  }) async {
-    return await addChronicleEvent(
+  }) async => await addChronicleEvent(
       familyId: familyId,
       memberId: null,
       eventType: 'boss_added',
@@ -191,7 +178,6 @@ class ChronicleService {
         'boss_name': bossName,
       },
     );
-  }
 
   /// Log skill upgraded
   Future<bool> logSkillUpgraded({
@@ -200,8 +186,7 @@ class ChronicleService {
     required String memberName,
     required String skillName,
     required int newLevel,
-  }) async {
-    return await addChronicleEvent(
+  }) async => await addChronicleEvent(
       familyId: familyId,
       memberId: memberId,
       eventType: 'skill_upgraded',
@@ -213,5 +198,4 @@ class ChronicleService {
         'member_name': memberName,
       },
     );
-  }
 }

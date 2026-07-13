@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../services/family_service.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
   const SignupScreen({super.key});
@@ -15,11 +16,17 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  final _familyNameController = TextEditingController();
+  final _familyCodeController = TextEditingController();
+
   bool _isLoading = false;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _agreeToTerms = false;
   String? _errorMessage;
+
+  // Family mode: 'create' or 'join'
+  String _familyMode = 'create';
 
   @override
   void dispose() {
@@ -27,6 +34,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+    _familyNameController.dispose();
+    _familyCodeController.dispose();
     super.dispose();
   }
 
@@ -54,39 +63,108 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       return;
     }
 
+    // Validate family info
+    if (_familyMode == 'create' && _familyNameController.text.isEmpty) {
+      setState(() => _errorMessage = 'Please enter a family name');
+      return;
+    }
+
+    if (_familyMode == 'join' && _familyCodeController.text.isEmpty) {
+      setState(() => _errorMessage = 'Please enter a family code');
+      return;
+    }
+
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
 
     try {
-      // ✅ REAL SUPABASE AUTH - Sign up
-      final response = await Supabase.instance.client.auth.signUp(
+      // ✅ STEP 1: Create auth account
+      final authResponse = await Supabase.instance.client.auth.signUp(
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
 
-      debugPrint('✅ Signup successful: ${response.user?.email}');
+      if (authResponse.user == null) {
+        throw Exception('Signup failed');
+      }
 
-      if (!mounted) return;
+      debugPrint('✅ Auth created: ${authResponse.user?.email}');
 
-      // ✅ Create user profile in database
-      if (response.user != null) {
+      // ✅ STEP 2: Create user profile
+      try {
+        await Supabase.instance.client.from('profiles').insert({
+          'id': authResponse.user!.id,
+          'email': authResponse.user!.email,
+          'display_name': _nameController.text,
+          'avatar_url': null,
+        });
+        debugPrint('✅ Profile created');
+      } catch (e) {
+        debugPrint('⚠️ Profile creation error: $e');
+      }
+
+      // ✅ STEP 3: Handle family (create or join)
+      final familyService = FamilyService();
+
+      if (_familyMode == 'create') {
+        // Create new family
+        final family = await familyService.createFamily(
+          familyName: _familyNameController.text,
+        );
+
+        if (family != null) {
+          // Assign family to user
+          await Supabase.instance.client
+              .from('profiles')
+              .update({'family_id': family['id']})
+              .eq('id', authResponse.user!.id);
+
+          debugPrint('✅ Family created and assigned');
+
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  '🎉 Family "${_familyNameController.text}" created!\nCode: ${family['code']}',
+                ),
+              ),
+            );
+          }
+        }
+      } else {
+        // Join existing family
         try {
-          await Supabase.instance.client.from('profiles').insert({
-            'id': response.user!.id,
-            'email': response.user!.email,
-            'display_name': _nameController.text,
-            'avatar_url': null,
-          });
-          debugPrint('✅ Profile created');
+          final family = await familyService.joinFamilyByCode(
+            _familyCodeController.text,
+          );
+
+          if (family != null) {
+            debugPrint('✅ Joined family: ${family['name']}');
+
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    '✅ Joined family "${family['name']}"!',
+                  ),
+                ),
+              );
+            }
+          }
         } catch (e) {
-          debugPrint('⚠️ Profile creation error (might already exist): $e');
-          // This might fail if profile already exists - that's OK
+          if (mounted) {
+            setState(() => _errorMessage = 'Invalid family code: $e');
+          }
+          if (mounted) {
+            setState(() => _isLoading = false);
+          }
+          return;
         }
       }
 
-      // Navigate to home
+      // ✅ Navigate to home
       if (mounted) {
         context.go('/');
       }
@@ -108,8 +186,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
+  Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(
         title: const Text('Create Account'),
         centerTitle: true,
@@ -161,6 +238,19 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 ),
                 const SizedBox(height: 16),
               ],
+
+              // ========================================================================
+              // USER INFO SECTION
+              // ========================================================================
+
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  '👤 Your Account',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                ),
+              ),
+              const SizedBox(height: 12),
 
               // Name Field
               TextField(
@@ -232,7 +322,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                     ),
                     onPressed: () {
                       setState(
-                        () => _obscureConfirmPassword = !_obscureConfirmPassword,
+                        () =>
+                            _obscureConfirmPassword = !_obscureConfirmPassword,
                       );
                     },
                   ),
@@ -241,7 +332,175 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   ),
                 ),
               ),
+              const SizedBox(height: 24),
+
+              // ========================================================================
+              // FAMILY SECTION
+              // ========================================================================
+
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  '👨‍👩‍👧‍👦 Family',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // Family mode toggle
+              Container(
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.grey.shade300),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: [
+                    // Create Family Option
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: _isLoading
+                            ? null
+                            : () =>
+                                setState(() => _familyMode = 'create'),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _familyMode == 'create'
+                                ? Colors.blue
+                                : Colors.transparent,
+                            borderRadius: const BorderRadius.only(
+                              topLeft: Radius.circular(8),
+                              bottomLeft: Radius.circular(8),
+                            ),
+                          ),
+                          child: Text(
+                            '➕ Create',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: _familyMode == 'create'
+                                  ? Colors.white
+                                  : Colors.grey,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Container(
+                      width: 1,
+                      color: Colors.grey.shade300,
+                    ),
+                    // Join Family Option
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: _isLoading
+                            ? null
+                            : () => setState(() => _familyMode = 'join'),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _familyMode == 'join'
+                                ? Colors.blue
+                                : Colors.transparent,
+                            borderRadius: const BorderRadius.only(
+                              topRight: Radius.circular(8),
+                              bottomRight: Radius.circular(8),
+                            ),
+                          ),
+                          child: Text(
+                            '🔗 Join',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: _familyMode == 'join'
+                                  ? Colors.white
+                                  : Colors.grey,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 16),
+
+              // Family Name or Code Field (conditional)
+              if (_familyMode == 'create') ...[
+                TextField(
+                  controller: _familyNameController,
+                  enabled: !_isLoading,
+                  decoration: InputDecoration(
+                    labelText: 'Family Name',
+                    hintText: 'e.g. The Smith Family',
+                    prefixIcon: const Icon(Icons.home),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.shade50,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.info, size: 16, color: Colors.blue),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'You will get a family code to share with others',
+                          style: TextStyle(fontSize: 12, color: Colors.blue),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ] else ...[
+                TextField(
+                  controller: _familyCodeController,
+                  enabled: !_isLoading,
+                  decoration: InputDecoration(
+                    labelText: 'Family Code',
+                    hintText: 'e.g. ABC123',
+                    prefixIcon: const Icon(Icons.key),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  textCapitalization: TextCapitalization.characters,
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.green.shade50,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.info, size: 16, color: Colors.green),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Ask a family member for their family code',
+                          style: TextStyle(fontSize: 12, color: Colors.green),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 24),
 
               // Terms Checkbox
               CheckboxListTile(
@@ -293,5 +552,4 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         ),
       ),
     );
-  }
 }

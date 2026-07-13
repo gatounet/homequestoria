@@ -73,7 +73,7 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
-          ...members.map((member) => _buildMemberCard(member)).toList(),
+          ...members.map(_buildMemberCard),
           const SizedBox(height: 24),
 
           // Pending Invitations
@@ -84,8 +84,8 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
             ),
             const SizedBox(height: 12),
             ...invitations
-                .map((inv) => _buildInvitationCard(inv))
-                .toList(),
+                .map(_buildInvitationCard)
+                ,
             const SizedBox(height: 24),
           ],
 
@@ -103,8 +103,7 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
     );
   }
 
-  Widget _buildMemberCard(Map<String, dynamic> member) {
-    return Card(
+  Widget _buildMemberCard(Map<String, dynamic> member) => Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         leading: Text(
@@ -126,10 +125,8 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
         ),
       ),
     );
-  }
 
-  Widget _buildInvitationCard(Map<String, dynamic> invitation) {
-    return Card(
+  Widget _buildInvitationCard(Map<String, dynamic> invitation) => Card(
       margin: const EdgeInsets.only(bottom: 12),
       color: Colors.blue.shade50,
       child: ListTile(
@@ -146,10 +143,8 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
         ),
       ),
     );
-  }
 
-  Widget _buildFamilyStatsCard() {
-    return Card(
+  Widget _buildFamilyStatsCard() => Card(
       elevation: 2,
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -176,10 +171,8 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
         ),
       ),
     );
-  }
 
-  Widget _buildStatColumn(String label, String value) {
-    return Column(
+  Widget _buildStatColumn(String label, String value) => Column(
       children: [
         Text(
           value,
@@ -196,10 +189,8 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
         ),
       ],
     );
-  }
 
-  Widget _buildInviteDialog(BuildContext context) {
-    return Container(
+  Widget _buildInviteDialog(BuildContext context) => Container(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom + 16,
         left: 16,
@@ -263,5 +254,4 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
         ],
       ),
     );
-  }
 }

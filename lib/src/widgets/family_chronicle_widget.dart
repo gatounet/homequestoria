@@ -2,18 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 class FamilyChronicleWidget extends StatelessWidget {
-  final List<Map<String, dynamic>> events;
-  final bool isLoading;
 
   const FamilyChronicleWidget({
     required this.events,
     this.isLoading = false,
     super.key,
   });
+  final List<Map<String, dynamic>> events;
+  final bool isLoading;
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
+  Widget build(BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Header
@@ -75,7 +74,6 @@ class FamilyChronicleWidget extends StatelessWidget {
           ),
       ],
     );
-  }
 
   Widget _buildChronicleEvent(
     BuildContext context,
@@ -101,7 +99,7 @@ class FamilyChronicleWidget extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Center(
@@ -134,7 +132,7 @@ class FamilyChronicleWidget extends StatelessWidget {
           trailing: Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(4),
             ),
             child: Text(

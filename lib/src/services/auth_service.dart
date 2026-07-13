@@ -68,9 +68,7 @@ class AuthService {
   }
 
   /// Get current user
-  User? getCurrentUser() {
-    return _supabase.auth.currentUser;
-  }
+  User? getCurrentUser() => _supabase.auth.currentUser;
 
   /// Get user profile
   Future<Map<String, dynamic>?> getUserProfile(String userId) async {
@@ -81,7 +79,7 @@ class AuthService {
           .eq('id', userId)
           .maybeSingle();
 
-      return response as Map<String, dynamic>?;
+      return response;
     } catch (e) {
       print('❌ Error fetching profile: $e');
       return null;
@@ -138,7 +136,5 @@ class AuthService {
   }
 
   /// Stream auth state
-  Stream<AuthState> authStateChanges() {
-    return _supabase.auth.onAuthStateChange;
-  }
+  Stream<AuthState> authStateChanges() => _supabase.auth.onAuthStateChange;
 }

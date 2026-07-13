@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class QuestCompletionScreen extends ConsumerStatefulWidget {
-  final String questId;
-  final String questTitle;
-  final String memberId;
 
   const QuestCompletionScreen({
     super.key,
@@ -12,6 +9,9 @@ class QuestCompletionScreen extends ConsumerStatefulWidget {
     required this.questTitle,
     required this.memberId,
   });
+  final String questId;
+  final String questTitle;
+  final String memberId;
 
   @override
   ConsumerState<QuestCompletionScreen> createState() =>
@@ -23,8 +23,7 @@ class _QuestCompletionScreenState extends ConsumerState<QuestCompletionScreen> {
   bool _isSubmitting = false;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
+  Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(
         title: Text(widget.questTitle),
       ),
@@ -90,7 +89,6 @@ class _QuestCompletionScreenState extends ConsumerState<QuestCompletionScreen> {
         ],
       ),
     );
-  }
 
   Future<void> _submitQuest() async {
     setState(() => _isSubmitting = true);

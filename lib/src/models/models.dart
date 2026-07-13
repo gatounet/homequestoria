@@ -14,15 +14,6 @@ enum BossDamageType { quest, ability, special }
 // ============================================================================
 
 class QuestCompletion {
-  final String id;
-  final String questId;
-  final String completedById;
-  final CompletionStatus status;
-  final String? photoUrl;
-  final String? note;
-  final DateTime completedAt;
-  final DateTime? approvedAt;
-  final String? approvalNote;
 
   QuestCompletion({
     required this.id,
@@ -35,13 +26,18 @@ class QuestCompletion {
     this.approvedAt,
     this.approvalNote,
   });
+  final String id;
+  final String questId;
+  final String completedById;
+  final CompletionStatus status;
+  final String? photoUrl;
+  final String? note;
+  final DateTime completedAt;
+  final DateTime? approvedAt;
+  final String? approvalNote;
 }
 
 class QuestCompletionRequest {
-  final String questId;
-  final String memberId;
-  final String? note;
-  final List<int>? photoBytes;
 
   QuestCompletionRequest({
     required this.questId,
@@ -49,14 +45,13 @@ class QuestCompletionRequest {
     this.note,
     this.photoBytes,
   });
+  final String questId;
+  final String memberId;
+  final String? note;
+  final List<int>? photoBytes;
 }
 
 class Skill {
-  final String id;
-  final String name;
-  final String description;
-  final String icon;
-  final int maxLevel;
 
   Skill({
     required this.id,
@@ -65,15 +60,14 @@ class Skill {
     required this.icon,
     required this.maxLevel,
   });
+  final String id;
+  final String name;
+  final String description;
+  final String icon;
+  final int maxLevel;
 }
 
 class MemberSkill {
-  final String id;
-  final String memberId;
-  final String skillId;
-  final int level;
-  final int xp;
-  final int xpNeeded;
 
   MemberSkill({
     required this.id,
@@ -83,20 +77,18 @@ class MemberSkill {
     required this.xp,
     required this.xpNeeded,
   });
+  final String id;
+  final String memberId;
+  final String skillId;
+  final int level;
+  final int xp;
+  final int xpNeeded;
 
   double get progressPercent => xp / xpNeeded;
   bool get canLevelUp => xp >= xpNeeded;
 }
 
 class Boss {
-  final String id;
-  final String familyId;
-  final String name;
-  final int maxHp;
-  final int currentHp;
-  final String? imageUrl;
-  final DateTime defeatedAt;
-  final bool isActive;
 
   Boss({
     required this.id,
@@ -108,18 +100,20 @@ class Boss {
     required this.defeatedAt,
     required this.isActive,
   });
+  final String id;
+  final String familyId;
+  final String name;
+  final int maxHp;
+  final int currentHp;
+  final String? imageUrl;
+  final DateTime defeatedAt;
+  final bool isActive;
 
   double get healthPercent => currentHp / maxHp;
   bool get isNearDeath => healthPercent < 0.25;
 }
 
 class RewardResult {
-  final int xpAwarded;
-  final int goldAwarded;
-  final Map<String, int> skillXpAwarded;
-  final int bossDamageDealt;
-  final bool isLevelUp;
-  final int? newLevel;
 
   RewardResult({
     required this.xpAwarded,
@@ -129,16 +123,15 @@ class RewardResult {
     required this.isLevelUp,
     this.newLevel,
   });
+  final int xpAwarded;
+  final int goldAwarded;
+  final Map<String, int> skillXpAwarded;
+  final int bossDamageDealt;
+  final bool isLevelUp;
+  final int? newLevel;
 }
 
 class MemberProgression {
-  final String memberId;
-  final int level;
-  final int totalXp;
-  final int xpToNextLevel;
-  final int gold;
-  final int questsCompleted;
-  final int totalSkillXp;
 
   MemberProgression({
     required this.memberId,
@@ -149,19 +142,18 @@ class MemberProgression {
     required this.questsCompleted,
     required this.totalSkillXp,
   });
+  final String memberId;
+  final int level;
+  final int totalXp;
+  final int xpToNextLevel;
+  final int gold;
+  final int questsCompleted;
+  final int totalSkillXp;
 
   double get levelProgress => totalXp / xpToNextLevel;
 }
 
 class FamilyInvitation {
-  final String id;
-  final String familyId;
-  final String invitedEmail;
-  final FamilyRole role;
-  final String status;
-  final DateTime expiresAt;
-  final String? acceptedBy;
-  final DateTime createdAt;
 
   FamilyInvitation({
     required this.id,
@@ -173,19 +165,20 @@ class FamilyInvitation {
     this.acceptedBy,
     required this.createdAt,
   });
+  final String id;
+  final String familyId;
+  final String invitedEmail;
+  final FamilyRole role;
+  final String status;
+  final DateTime expiresAt;
+  final String? acceptedBy;
+  final DateTime createdAt;
 
   bool get isExpired => DateTime.now().isAfter(expiresAt);
   bool get isStillValid => !isExpired && status == 'pending';
 }
 
 class QuestWithSkills {
-  final String id;
-  final String title;
-  final String description;
-  final int xpReward;
-  final int goldReward;
-  final List<String> skillIds;
-  final List<int> skillXpRewards;
 
   QuestWithSkills({
     required this.id,
@@ -196,14 +189,16 @@ class QuestWithSkills {
     required this.skillIds,
     required this.skillXpRewards,
   });
+  final String id;
+  final String title;
+  final String description;
+  final int xpReward;
+  final int goldReward;
+  final List<String> skillIds;
+  final List<int> skillXpRewards;
 }
 
 class QuestApprovalNotification {
-  final String completionId;
-  final String questTitle;
-  final String memberName;
-  final int xpEarned;
-  final int goldEarned;
 
   QuestApprovalNotification({
     required this.completionId,
@@ -212,16 +207,14 @@ class QuestApprovalNotification {
     required this.xpEarned,
     required this.goldEarned,
   });
+  final String completionId;
+  final String questTitle;
+  final String memberName;
+  final int xpEarned;
+  final int goldEarned;
 }
 
 class Chronicle {
-  final String id;
-  final String familyId;
-  final String type;
-  final String title;
-  final String? description;
-  final DateTime createdAt;
-  final Map<String, dynamic>? metadata;
 
   Chronicle({
     required this.id,
@@ -232,4 +225,11 @@ class Chronicle {
     required this.createdAt,
     this.metadata,
   });
+  final String id;
+  final String familyId;
+  final String type;
+  final String title;
+  final String? description;
+  final DateTime createdAt;
+  final Map<String, dynamic>? metadata;
 }

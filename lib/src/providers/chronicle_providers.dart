@@ -2,9 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/chronicle_service.dart';
 
 // Chronicle service provider
-final chronicleServiceProvider = Provider<ChronicleService>((ref) {
-  return ChronicleService();
-});
+final chronicleServiceProvider = Provider<ChronicleService>((ref) => ChronicleService());
 
 // Get recent family chronicle events
 final familyChronicleProvider =
@@ -20,6 +18,6 @@ final chronicleFutureProvider =
     FutureProvider.family<List<Map<String, dynamic>>, String>(
   (ref, familyId) async {
     final chronicleService = ref.watch(chronicleServiceProvider);
-    return await chronicleService.getFamilyChronicle(familyId);
+    return chronicleService.getFamilyChronicle(familyId);
   },
 );

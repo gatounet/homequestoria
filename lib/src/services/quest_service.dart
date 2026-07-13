@@ -1,27 +1,32 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../models/models.dart';
 
 class QuestService {
   final SupabaseClient _supabase = Supabase.instance.client;
 
-  /// Get all active quests for family
-  Future<List<dynamic>> getQuests(String familyId) async {
+  // ============================================================================
+  // GET QUESTS
+  // ============================================================================
+
+  /// Get all active quests for a family
+  Future<List<Map<String, dynamic>>> getQuestsForFamily(String familyId) async {
     try {
       final response = await _supabase
           .from('quests')
           .select()
           .eq('family_id', familyId)
-          .eq('status', 'active')
+          .eq('is_active', true)
           .order('created_at', ascending: false);
 
-      return response as List<dynamic>;
+      return (response as List<dynamic>)
+          .map((item) => item as Map<String, dynamic>)
+          .toList();
     } catch (e) {
       print('❌ Error fetching quests: $e');
       return [];
     }
   }
 
-  /// Get single quest by ID
+  /// Get a single quest by ID
   Future<Map<String, dynamic>?> getQuestById(String questId) async {
     try {
       final response = await _supabase
@@ -30,139 +35,183 @@ class QuestService {
           .eq('id', questId)
           .single();
 
-      return response as Map<String, dynamic>;
+      return response;
     } catch (e) {
       print('❌ Error fetching quest: $e');
       return null;
     }
   }
 
-  /// Create new quest
-  Future<bool> createQuest({
+  /// Stream quests for real-time updates
+  Stream<List<Map<String, dynamic>>> streamQuestsForFamily(
+      String familyId) => _supabase
+      .from('quests')
+      .stream(primaryKey: ['id'])
+      .map((list) {
+        return (list as List<dynamic>)
+            .where((item) {
+              final quest = item as Map<String, dynamic>;
+              return quest['family_id'] == familyId && 
+                     quest['is_active'] == true;
+            })
+            .map((item) => item as Map<String, dynamic>)
+            .toList();
+        });
+
+  // ============================================================================
+  // CREATE QUEST
+  // ============================================================================
+
+  /// Create a new quest
+  Future<Map<String, dynamic>?> createQuest({
     required String familyId,
     required String title,
     required String description,
     required int xpReward,
-    required int goldReward,
-    required String icon,
+    String icon = '⭐',
+    int difficulty = 1,
+    String category = 'chore',
+    String? requiredSkillId,
+    bool recurring = false,
+    String? recurringInterval,
   }) async {
     try {
-      await _supabase.from('quests').insert({
-        'family_id': familyId,
-        'title': title,
-        'description': description,
-        'xp_reward': xpReward,
-        'gold_reward': goldReward,
-        'icon': icon,
-        'status': 'active',
-      });
-
-      return true;
-    } catch (e) {
-      print('❌ Error creating quest: $e');
-      return false;
-    }
-  }
-
-  /// Complete a quest
-  Future<String?> completeQuest({
-    required String questId,
-    required String memberId,
-    String? note,
-    List<int>? photoBytes,
-  }) async {
-    try {
-      // Get quest details first
-      final quest = await getQuestById(questId);
-      if (quest == null) return null;
-
-      final familyId = quest['family_id'] as String;
-
-      // Upload photo if provided
-      String? photoUrl;
-      if (photoBytes != null) {
-        final filename = 'quest_photos/${DateTime.now().millisecondsSinceEpoch}.jpg';
-        await _supabase.storage
-            .from('quest_photos')
-            .uploadBinary(filename, photoBytes);
-
-        photoUrl = _supabase.storage
-            .from('quest_photos')
-            .getPublicUrl(filename);
+      final userId = _supabase.auth.currentUser?.id;
+      if (userId == null) {
+        throw Exception('User not authenticated');
       }
 
-      // Create completion record
       final response = await _supabase
-          .from('quest_completions')
+          .from('quests')
           .insert({
-            'quest_id': questId,
-            'completed_by': memberId,
             'family_id': familyId,
-            'photo_url': photoUrl,
-            'note': note,
-            'status': 'pending',
+            'title': title,
+            'description': description,
+            'icon': icon,
+            'xp_reward': xpReward,
+            'difficulty': difficulty,
+            'category': category,
+            'required_skill_id': requiredSkillId,
+            'recurring': recurring,
+            'recurring_interval': recurringInterval,
+            'is_active': true,
+            'created_by': userId,
           })
           .select()
           .single();
 
-      return response['id'] as String;
+      print('✅ Quest created: $title');
+      return response;
     } catch (e) {
-      print('❌ Error completing quest: $e');
+      print('❌ Error creating quest: $e');
       return null;
     }
   }
 
-  /// Get pending completions for family
-  Future<List<dynamic>> getPendingCompletions(String familyId) async {
-    try {
-      final response = await _supabase
-          .from('quest_completions')
-          .select('''
-            id,
-            quest:quests(id, title, xp_reward, gold_reward),
-            completed_by:profiles(id, display_name),
-            note,
-            photo_url,
-            created_at
-          ''')
-          .eq('family_id', familyId)
-          .eq('status', 'pending')
-          .order('created_at', ascending: false);
+  // ============================================================================
+  // COMPLETE QUEST
+  // ============================================================================
 
-      return response as List<dynamic>;
-    } catch (e) {
-      print('❌ Error fetching pending completions: $e');
-      return [];
-    }
-  }
-
-  /// Approve quest completion
-  Future<bool> approveCompletion({
-    required String completionId,
-    required String approvedBy,
-    String? approvalNote,
+  /// Mark quest as completed
+  Future<bool> completeQuest({
+    required String questId,
+    required String familyId,
+    required String memberId,
   }) async {
     try {
-      await _supabase
+      // Get quest details for XP reward
+      final quest = await getQuestById(questId);
+      if (quest == null) {
+        throw Exception('Quest not found');
+      }
+
+      final xpReward = quest['xp_reward'] as int? ?? 100;
+
+      // Create completion record
+      final completionResponse = await _supabase
           .from('quest_completions')
-          .update({
-            'status': 'approved',
-            'approved_by': approvedBy,
-            'approval_note': approvalNote,
-            'approved_at': DateTime.now().toIso8601String(),
+          .insert({
+            'quest_id': questId,
+            'family_id': familyId,
+            'completed_by': memberId,
+            'xp_earned': xpReward,
+            'status': 'pending',
+            'completed_at': DateTime.now().toIso8601String(),
           })
-          .eq('id', completionId);
+          .select()
+          .single();
+
+      print('✅ Quest completion recorded');
+
+      // Log to chronicle
+      await _logQuestCompletion(
+        familyId: familyId,
+        memberId: memberId,
+        questTitle: quest['title'] as String? ?? 'Quest',
+        xpReward: xpReward,
+      );
 
       return true;
     } catch (e) {
-      print('❌ Error approving completion: $e');
+      print('❌ Error completing quest: $e');
       return false;
     }
   }
 
-  /// Reject quest completion
-  Future<bool> rejectCompletion({
+  // ============================================================================
+  // APPROVE/REJECT QUEST
+  // ============================================================================
+
+  /// Approve a quest completion
+  Future<bool> approveQuestCompletion({
     required String completionId,
+    required String familyId,
+    required String approverId,
+  }) async {
+    try {
+      // Get completion details
+      final completion = await _supabase
+          .from('quest_completions')
+          .select()
+          .eq('id', completionId)
+          .single();
+
+      final memberId = completion['completed_by'] as String;
+      final xpEarned = completion['xp_earned'] as int? ?? 100;
+
+      // Update completion status
+      await _supabase
+          .from('quest_completions')
+          .update({
+            'status': 'approved',
+            'approved_by': approverId,
+            'approved_at': DateTime.now().toIso8601String(),
+          })
+          .eq('id', completionId);
+
+      // Add XP reward to member
+      await _addXPToMember(memberId, xpEarned);
+
+      // Log approval to chronicle
+      await _logQuestApproved(
+        familyId: familyId,
+        memberId: memberId,
+        approverId: approverId,
+        xpReward: xpEarned,
+      );
+
+      print('✅ Quest completion approved');
+      return true;
+    } catch (e) {
+      print('❌ Error approving quest: $e');
+      return false;
+    }
+  }
+
+  /// Reject a quest completion
+  Future<bool> rejectQuestCompletion({
+    required String completionId,
+    required String approverId,
     String? reason,
   }) async {
     try {
@@ -170,23 +219,196 @@ class QuestService {
           .from('quest_completions')
           .update({
             'status': 'rejected',
-            'approval_note': reason,
+            'approved_by': approverId,
+            'approved_at': DateTime.now().toIso8601String(),
+            'notes': reason,
           })
           .eq('id', completionId);
 
+      print('✅ Quest completion rejected');
       return true;
     } catch (e) {
-      print('❌ Error rejecting completion: $e');
+      print('❌ Error rejecting quest: $e');
       return false;
     }
   }
 
-  /// Stream quest completions (real-time)
-  Stream<List<dynamic>> streamQuestCompletions(String familyId) {
-    return _supabase
-        .from('quest_completions')
-        .stream(primaryKey: ['id'])
-        .eq('family_id', familyId)
-        .map((list) => list as List<dynamic>);
+  // ============================================================================
+  // GET COMPLETIONS
+  // ============================================================================
+
+  /// Get pending quest completions for a family
+  Future<List<Map<String, dynamic>>> getPendingCompletions(
+      String familyId) async {
+    try {
+      final response = await _supabase
+          .from('quest_completions')
+          .select('''
+            id,
+            quest_id,
+            completed_by,
+            xp_earned,
+            completed_at,
+            status,
+            quests(title, description, icon, xp_reward),
+            profiles:completed_by(display_name, email)
+          ''')
+          .eq('family_id', familyId)
+          .eq('status', 'pending')
+          .order('completed_at', ascending: false);
+
+      return (response as List<dynamic>)
+          .map((item) => item as Map<String, dynamic>)
+          .toList();
+    } catch (e) {
+      print('❌ Error fetching pending completions: $e');
+      return [];
+    }
+  }
+
+  /// Get quest completion history
+  Future<List<Map<String, dynamic>>> getCompletionHistory(
+    String familyId, {
+    int limit = 20,
+  }) async {
+    try {
+      final response = await _supabase
+          .from('quest_completions')
+          .select('''
+            id,
+            quest_id,
+            completed_by,
+            xp_earned,
+            completed_at,
+            approved_at,
+            status,
+            quests(title, icon),
+            profiles:completed_by(display_name)
+          ''')
+          .eq('family_id', familyId)
+          .order('completed_at', ascending: false)
+          .limit(limit);
+
+      return (response as List<dynamic>)
+          .map((item) => item as Map<String, dynamic>)
+          .toList();
+    } catch (e) {
+      print('❌ Error fetching history: $e');
+      return [];
+    }
+  }
+
+  // ============================================================================
+  // HELPER METHODS
+  // ============================================================================
+
+  /// Add XP to a member
+  Future<void> _addXPToMember(String memberId, int xpAmount) async {
+    try {
+      final profile = await _supabase
+          .from('profiles')
+          .select('total_xp, level')
+          .eq('id', memberId)
+          .single();
+
+      final currentXP = profile['total_xp'] as int? ?? 0;
+      final currentLevel = profile['level'] as int? ?? 1;
+      final newXP = currentXP + xpAmount;
+      
+      // Level up every 1000 XP
+      final newLevel = 1 + (newXP ~/ 1000);
+
+      await _supabase
+          .from('profiles')
+          .update({
+            'total_xp': newXP,
+            'level': newLevel,
+          })
+          .eq('id', memberId);
+
+      print('✅ XP added: +$xpAmount (Total: $newXP, Level: $newLevel)');
+
+      // Log level up if leveled
+      if (newLevel > currentLevel) {
+        await _logLevelUp(memberId, newLevel);
+      }
+    } catch (e) {
+      print('❌ Error adding XP: $e');
+    }
+  }
+
+  /// Log quest completion to chronicle
+  Future<void> _logQuestCompletion({
+    required String familyId,
+    required String memberId,
+    required String questTitle,
+    required int xpReward,
+  }) async {
+    try {
+      await _supabase.from('chronicle').insert({
+        'family_id': familyId,
+        'member_id': memberId,
+        'event_type': 'quest_completed',
+        'title': '✅ $questTitle completed!',
+        'description': 'Earned $xpReward XP',
+        'metadata': {
+          'xp_reward': xpReward,
+          'quest_title': questTitle,
+        },
+      });
+    } catch (e) {
+      print('⚠️ Error logging to chronicle: $e');
+    }
+  }
+
+  /// Log quest approval to chronicle
+  Future<void> _logQuestApproved({
+    required String familyId,
+    required String memberId,
+    required String approverId,
+    required int xpReward,
+  }) async {
+    try {
+      await _supabase.from('chronicle').insert({
+        'family_id': familyId,
+        'member_id': memberId,
+        'event_type': 'quest_approved',
+        'title': '👍 Quest approved!',
+        'description': '$xpReward XP confirmed',
+        'metadata': {
+          'approved_by': approverId,
+          'xp_reward': xpReward,
+        },
+      });
+    } catch (e) {
+      print('⚠️ Error logging approval: $e');
+    }
+  }
+
+  /// Log level up to chronicle
+  Future<void> _logLevelUp(String memberId, int newLevel) async {
+    try {
+      final profile = await _supabase
+          .from('profiles')
+          .select('family_id')
+          .eq('id', memberId)
+          .single();
+
+      final familyId = profile['family_id'] as String?;
+      if (familyId == null) return;
+
+      await _supabase.from('chronicle').insert({
+        'family_id': familyId,
+        'member_id': memberId,
+        'event_type': 'level_up',
+        'title': '🎉 Reached Level $newLevel!',
+        'description': 'Congratulations on leveling up!',
+        'metadata': {
+          'level': newLevel,
+        },
+      });
+    } catch (e) {
+      print('⚠️ Error logging level up: $e');
+    }
   }
 }

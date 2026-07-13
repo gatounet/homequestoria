@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class LeaderboardScreen extends ConsumerStatefulWidget {
-  final String familyId;
 
   const LeaderboardScreen({
     required this.familyId,
     super.key,
   });
+  final String familyId;
 
   @override
   ConsumerState<LeaderboardScreen> createState() => _LeaderboardScreenState();
@@ -31,8 +31,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen>
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
+  Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(
         title: const Text('Leaderboards'),
         centerTitle: true,
@@ -54,10 +53,8 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen>
         ],
       ),
     );
-  }
 
-  Widget _buildFamilyLeaderboard() {
-    return Column(
+  Widget _buildFamilyLeaderboard() => Column(
       children: [
         // Sort Options
         Padding(
@@ -98,10 +95,8 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen>
         ),
       ],
     );
-  }
 
-  Widget _buildGlobalLeaderboard() {
-    return Column(
+  Widget _buildGlobalLeaderboard() => Column(
       children: [
         // Sort Options
         Padding(
@@ -143,7 +138,6 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen>
         ),
       ],
     );
-  }
 
   Widget _buildRankingCard({
     required int rank,
@@ -153,8 +147,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen>
     required int questsCompleted,
     required String medal,
     String? family,
-  }) {
-    return Padding(
+  }) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Card(
         child: ListTile(
@@ -218,7 +211,6 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen>
         ),
       ),
     );
-  }
 
   String _getMedal(int rank) {
     switch (rank) {
